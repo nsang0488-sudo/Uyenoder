@@ -386,7 +386,7 @@
                 <div><h2>Quản Lý Cửa Hàng</h2><p>Ca làm việc và công cụ cửa hàng</p></div>
             </div>
 
-            <div class="admin-section">
+            <div class="admin-section" id="storeShiftSection">
                 <h3 style="margin-top:0;">📦 Trạng Thái Ca Trong Ngày</h3>
                 <div id="shiftSummary" style="margin-bottom:15px; padding:15px; background:#f9f9f9; border:1px solid #ddd; border-radius:10px; font-size:14px; line-height: 1.6;">Chưa mở ca</div>
                 <button onclick="startShift()" id="btnOpen" style="width:100%;padding:14px;background:var(--success-gradient);color:white;border:none;border-radius:10px;font-weight:bold;">MỞ CA MỚI</button>
@@ -455,6 +455,9 @@
                     </button>
                 </div>
             </div>
+        </div>
+        <div class="admin-section" style="margin-top:16px;">
+            <button onclick="logoutCurrentAccount()" style="width:100%; padding:14px; background:var(--danger-gradient); color:white; border:none; border-radius:10px; font-weight:bold;">↪ ĐĂNG XUẤT / CHUYỂN TÀI KHOẢN</button>
         </div>
     </div>
 </div>
@@ -637,6 +640,20 @@
     </div>
 </div>
 
+<div id="actionReasonModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="actionReasonTitle">
+    <div class="modal">
+        <h3 id="actionReasonTitle" style="margin-top:0; color:var(--dark);">Xác nhận thao tác</h3>
+        <p id="actionReasonDescription" style="font-size:13px; color:gray;"></p>
+        <label for="actionReasonInput" style="display:block; margin-bottom:8px; font-size:13px; font-weight:bold;">Lý do</label>
+        <textarea id="actionReasonInput" rows="3" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:10px; resize:vertical; background:white;"></textarea>
+        <div id="actionReasonError" role="alert" style="display:none; margin-top:8px; color:var(--danger); font-size:12px; font-weight:bold;">Vui lòng nhập lý do!</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;">
+            <button type="button" onclick="closeActionReasonModal()" style="background:#f1f2f6; color:var(--dark); padding:13px; border:none; border-radius:10px; font-weight:bold;">HỦY</button>
+            <button id="confirmActionReasonButton" type="button" onclick="confirmActionWithReason()" style="background:var(--danger-gradient); color:white; padding:13px; border:none; border-radius:10px; font-weight:bold;">XÁC NHẬN</button>
+        </div>
+    </div>
+</div>
+
 <div class="mobile-bottom-nav">
     <div class="m-btn active" id="btn-tab-tables" onclick="showTab('tables')">🪑 BÀN</div>
     <div class="m-btn" id="btn-tab-store" onclick="showTab('store')">🏪 CỬA HÀNG</div>
@@ -706,6 +723,10 @@
     let currentTab = 'tables';
     let curTable = null, menuData = {}, tablesData = {}, currentShift = null, curType = 'Đá', tempItem = null, editIdx = null, payMethod = 'cash', qrUrl = "";
     let currentMoveMode = 'move';
+    let pendingReasonAction = null;
+    let pendingReasonActionError = "Lỗi khi xử lý thao tác";
+    let reasonActionButtonLabel = "XÁC NHẬN";
+    let reasonActionInProgress = false;
 
     let currentRegCode = "";
     let isAdmin = false;
@@ -721,6 +742,8 @@
         renderDevicesList(allDevicesData);
         checkDeviceAuth(allDevicesData);
         updateTasksViewDropdown();
+        updateShiftUI();
+        renderActiveBills();
     });
 
     function switchAuthTab(tab) {
@@ -765,6 +788,32 @@
         return "Phục vụ";
     }
 
+    function getCurrentStaffName() {
+        const myDevId = localStorage.getItem('uc_dev_id');
+        return myDevId && allDevicesData[myDevId] && allDevicesData[myDevId].name
+            ? allDevicesData[myDevId].name
+            : "Admin";
+    }
+
+    function createTableActivity(action, details, fromTable, toTable) {
+        const staffId = localStorage.getItem('uc_dev_id') || '';
+        return {
+            timestamp: Date.now(),
+            staffId: staffId,
+            staffName: getCurrentStaffName(),
+            action: action,
+            details: details,
+            fromTable: fromTable || '',
+            toTable: toTable || ''
+        };
+    }
+
+    function escapeTableActivity(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+    }
+
     function handleLogin() {
         const phone = (document.getElementById('loginPhone').value || '').trim();
         const pass = (document.getElementById('loginPass').value || '').trim();
@@ -788,10 +837,27 @@
             localStorage.setItem('uc_dev_pass', pass);
             document.getElementById('authOverlay').style.display = 'none';
             updateAdminNavVisibility();
+            updateShiftUI();
+            renderActiveBills();
             alert("Đăng nhập thành công! Chúc bạn một ca làm việc vui vẻ.");
         } else {
             alert("Số điện thoại hoặc mật khẩu không chính xác!");
         }
+    }
+
+    function logoutCurrentAccount() {
+        localStorage.removeItem('uc_dev_id');
+        localStorage.removeItem('uc_dev_pass');
+        isAdmin = false;
+        document.getElementById('loginPhone').value = "";
+        document.getElementById('loginPass').value = "";
+        switchAuthTab('login');
+        closeTableOrderView(true);
+        showTab('tables');
+        document.getElementById('authOverlay').style.display = 'flex';
+        updateAdminNavVisibility();
+        updateShiftUI();
+        renderActiveBills();
     }
 
     function handleRegister() {
@@ -826,6 +892,8 @@
             localStorage.setItem('uc_dev_pass', pass);
             document.getElementById('authOverlay').style.display = 'none';
             updateAdminNavVisibility();
+            updateShiftUI();
+            renderActiveBills();
             alert("Đăng ký thành công! Quyền mặc định của bạn là Phục vụ.");
         }).catch(err => {
             alert("Có lỗi xảy ra khi đăng ký: " + (err.message || err));
@@ -999,6 +1067,83 @@
         });
     }
 
+    function openActionReasonModal(title, description, buttonLabel, onConfirm, errorLabel) {
+        if (reasonActionInProgress) {
+            return alert("Đang xử lý thao tác trước đó, vui lòng đợi!");
+        }
+
+        pendingReasonAction = onConfirm;
+        pendingReasonActionError = errorLabel || "Lỗi khi xử lý thao tác";
+        reasonActionButtonLabel = buttonLabel || "XÁC NHẬN";
+        document.getElementById('actionReasonTitle').innerText = title;
+        document.getElementById('actionReasonDescription').innerText = description;
+        document.getElementById('actionReasonInput').value = "";
+        document.getElementById('actionReasonError').style.display = 'none';
+        const confirmButton = document.getElementById('confirmActionReasonButton');
+        confirmButton.disabled = false;
+        confirmButton.innerText = reasonActionButtonLabel;
+        document.getElementById('actionReasonModal').style.display = 'flex';
+        setTimeout(() => document.getElementById('actionReasonInput').focus(), 0);
+    }
+
+    function closeActionReasonModal() {
+        if (reasonActionInProgress) return;
+        document.getElementById('actionReasonModal').style.display = 'none';
+        document.getElementById('actionReasonInput').value = "";
+        document.getElementById('actionReasonError').style.display = 'none';
+        pendingReasonAction = null;
+    }
+
+    function confirmActionWithReason() {
+        if (reasonActionInProgress) return;
+
+        const reasonInput = document.getElementById('actionReasonInput');
+        const reason = reasonInput.value.trim();
+        if (!reason) {
+            document.getElementById('actionReasonError').style.display = 'block';
+            reasonInput.focus();
+            return;
+        }
+
+        const action = pendingReasonAction;
+        if (typeof action !== 'function') {
+            closeActionReasonModal();
+            return alert("Thao tác không còn hợp lệ, vui lòng thử lại!");
+        }
+
+        pendingReasonAction = null;
+        reasonActionInProgress = true;
+        const confirmButton = document.getElementById('confirmActionReasonButton');
+        confirmButton.disabled = true;
+        confirmButton.innerText = 'ĐANG XỬ LÝ';
+        document.getElementById('actionReasonModal').style.display = 'none';
+        reasonInput.value = "";
+        document.getElementById('actionReasonError').style.display = 'none';
+
+        const finishAction = () => {
+            reasonActionInProgress = false;
+            confirmButton.disabled = false;
+            confirmButton.innerText = reasonActionButtonLabel;
+        };
+
+        try {
+            const result = action(reason);
+            if (result && typeof result.then === 'function') {
+                result.then(finishAction).catch(error => {
+                    finishAction();
+                    console.error(pendingReasonActionError + ":", error);
+                    alert(pendingReasonActionError + ": " + error.message);
+                });
+            } else {
+                finishAction();
+            }
+        } catch (error) {
+            finishAction();
+            console.error(pendingReasonActionError + ":", error);
+            alert(pendingReasonActionError + ": " + error.message);
+        }
+    }
+
     function deleteActiveTableBill() {
         if (!curTable) return alert("Chưa chọn bàn!");
 
@@ -1014,24 +1159,33 @@
             return alert("Bàn " + curTable + " chưa có món nào trong bill!");
         }
 
-        const total = items.reduce((sum, it) => sum + (it.price * it.qty), 0);
-        const totalQty = items.reduce((sum, it) => sum + it.qty, 0);
+        const tableId = curTable;
+        openActionReasonModal(
+            "Xóa toàn bộ hóa đơn",
+            "Nhập lý do xóa/hủy toàn bộ hóa đơn Bàn " + tableId + ".",
+            "XÓA HÓA ĐƠN",
+            reason => {
+                if (getUserRole() !== 'Quản lý') {
+                    return alert("Chỉ có tài khoản Quản lý mới có quyền xóa tổng hóa đơn!");
+                }
 
-        const reason = prompt("Nhập lý do xóa/hủy toàn bộ hóa đơn Bàn " + curTable + ":");
-        if (reason === null) return;
-        if (!reason.trim()) {
-            return alert("Vui lòng nhập lý do để xóa bill!");
-        }
+                const currentItems = tablesData[tableId]?.items || [];
+                if (currentItems.length === 0) {
+                    return alert("Bàn " + tableId + " chưa có món nào trong bill!");
+                }
 
-        logEditHistory("Xóa toàn bộ hóa đơn", `Xóa hóa đơn Bàn ${curTable} (${totalQty} món, tổng ${total.toLocaleString()}đ)`, reason.trim(), curTable);
+                const total = currentItems.reduce((sum, it) => sum + (it.price * it.qty), 0);
+                const totalQty = currentItems.reduce((sum, it) => sum + it.qty, 0);
+                logEditHistory("Xóa toàn bộ hóa đơn", `Xóa hóa đơn Bàn ${tableId} (${totalQty} món, tổng ${total.toLocaleString()}đ)`, reason, tableId);
 
-        db.ref('tables/' + curTable).remove().then(() => {
-            alert("Đã xóa hóa đơn Bàn " + curTable);
-            closeTableOrderView();
-            renderTables();
-        }).catch(err => {
-            alert("Lỗi khi xóa hóa đơn: " + err.message);
-        });
+                return db.ref('tables/' + tableId).remove().then(() => {
+                    alert("Đã xóa hóa đơn Bàn " + tableId);
+                    closeTableOrderView();
+                    renderTables();
+                });
+            },
+            "Lỗi khi xóa hóa đơn"
+        );
     }
 
     function formatQRDisplayUrl(url) {
@@ -1184,7 +1338,19 @@
     }
 
     function openStoreScreen(screen) {
+        if (getUserRole() === 'Phục vụ') {
+            updateStoreAccessUI();
+            return;
+        }
         setAppScreen('store', 'storeScreen-' + screen);
+    }
+
+    function updateStoreAccessUI() {
+        const serviceOnly = getUserRole() === 'Phục vụ';
+        ['storeScreen-home', 'storeScreen-bills', 'storeScreen-menu', 'storeScreen-printer'].forEach(id => {
+            const screen = document.getElementById(id);
+            if (screen) screen.style.display = serviceOnly ? 'none' : '';
+        });
     }
 
     function openAdminScreen(screen) {
@@ -1193,9 +1359,18 @@
         else if (screen === 'editHistory') renderEditHistory();
     }
 
-    function startShift() { db.ref('active_shift').set({start: new Date().toLocaleString('vi-VN'), revenue: 0, revenueCash: 0, revenueTransfer: 0}); }
+    function startShift() {
+        if (getUserRole() !== 'Quản lý') {
+            return alert("Chỉ tài khoản Quản lý mới có quyền mở ca!");
+        }
+        return db.ref('active_shift').set({start: new Date().toLocaleString('vi-VN'), revenue: 0, revenueCash: 0, revenueTransfer: 0})
+            .catch(error => alert("Không thể mở ca: " + error.message));
+    }
 
     function endShift() {
+        if (getUserRole() !== 'Quản lý') {
+            return alert("Chỉ tài khoản Quản lý mới có quyền chốt ca!");
+        }
         if(!currentShift) return alert("Không có ca nào đang mở!");
         if(confirm("Xác nhận CHỐT CA? Toàn bộ bàn sẽ được dọn trống và dữ liệu sẽ được xuất ra báo cáo Google Sheets.")) {
             let chiTietHoaDon = "";
@@ -1328,8 +1503,19 @@
         const list = document.getElementById('activeBillsList'); list.innerHTML = '';
         if(!currentShift || !currentShift.history) { section.style.display = 'none'; return; }
         section.style.display = 'block';
-        Object.keys(currentShift.history).reverse().forEach(key => {
-            const bill = currentShift.history[key];
+        const role = getUserRole();
+        const myDevId = localStorage.getItem('uc_dev_id') || '';
+        const myStaffName = getCurrentStaffName();
+        const historyEntries = Object.entries(currentShift.history).reverse().filter(([key, bill]) => {
+            if (role !== 'Thu ngân') return true;
+            if (bill.payStaffId) return bill.payStaffId === myDevId;
+            return Boolean(myDevId && bill.payStaff === myStaffName);
+        });
+        if (role === 'Thu ngân' && historyEntries.length === 0) {
+            list.innerHTML = '<p style="color:gray; text-align:center; padding:16px;">Bạn chưa có hóa đơn thanh toán nào trong ca này.</p>';
+            return;
+        }
+        historyEntries.forEach(([key, bill]) => {
             let staffDisplay = bill.payStaff ? ` | 💳 TT: <span style="color: var(--primary); font-weight: 800;">${bill.payStaff}</span>` : (bill.staff ? ` | 👤 ${bill.staff}` : '');
             let timeDetail = `Vào: ${bill.startTime || 'N/A'} - Ra: ${bill.payTime || bill.time || 'N/A'}`;
             let itemsHtml = (bill.items || []).map((it, idx) => {
@@ -1350,25 +1536,47 @@
         const bill = currentShift.history[billKey];
         const item = bill.items ? bill.items[itemIdx] : null;
         if (!item) return;
-        const subAmount = (item.price * item.qty);
-        const method = bill.method || 'cash';
 
-        const reason = prompt("Nhập lý do xóa món " + item.fName + " khỏi bill đã thanh toán (Bàn " + bill.table + "):");
-        if (reason === null) return;
-        if (!reason.trim()) {
-            return alert("Vui lòng nhập lý do để xóa món!");
-        }
+        openActionReasonModal(
+            "Xóa món khỏi bill đã thanh toán",
+            "Nhập lý do xóa món " + item.fName + " khỏi bill đã thanh toán (Bàn " + bill.table + ").",
+            "XÓA MÓN",
+            reason => {
+                if (getUserRole() !== 'Quản lý') {
+                    return alert("Chỉ có tài khoản Quản lý mới có quyền xóa món khỏi hóa đơn đã thanh toán!");
+                }
 
-        logEditHistory("Xóa món khỏi bill đã thanh toán", `Xóa món ${item.fName} (${item.qty}x, ${subAmount.toLocaleString()}đ) khỏi bill Bàn ${bill.table}`, reason.trim(), bill.table);
+                const currentBill = currentShift && currentShift.history && currentShift.history[billKey];
+                const currentItem = currentBill && currentBill.items ? currentBill.items[itemIdx] : null;
+                if (!currentBill || !currentItem) return;
 
-        bill.items.splice(itemIdx, 1);
-        let updates = {};
-        updates['active_shift/history/' + billKey + '/items'] = bill.items;
-        updates['active_shift/history/' + billKey + '/total'] = bill.total - subAmount;
-        updates['active_shift/revenue'] = currentShift.revenue - subAmount;
-        if(method === 'cash') updates['active_shift/revenueCash'] = (currentShift.revenueCash||0) - subAmount;
-        else updates['active_shift/revenueTransfer'] = (currentShift.revenueTransfer||0) - subAmount;
-        db.ref().update(updates);
+                const subAmount = currentItem.price * currentItem.qty;
+                const method = currentBill.method || 'cash';
+                logEditHistory("Xóa món khỏi bill đã thanh toán", `Xóa món ${currentItem.fName} (${currentItem.qty}x, ${subAmount.toLocaleString()}đ) khỏi bill Bàn ${currentBill.table}`, reason, currentBill.table);
+
+                const updatedItems = currentBill.items.slice();
+                updatedItems.splice(itemIdx, 1);
+                const updatedBillTotal = currentBill.total - subAmount;
+                const updatedRevenue = currentShift.revenue - subAmount;
+                const updatedCashRevenue = method === 'cash' ? (currentShift.revenueCash || 0) - subAmount : currentShift.revenueCash;
+                const updatedTransferRevenue = method === 'cash' ? currentShift.revenueTransfer : (currentShift.revenueTransfer || 0) - subAmount;
+                let updates = {};
+                updates['active_shift/history/' + billKey + '/items'] = updatedItems;
+                updates['active_shift/history/' + billKey + '/total'] = updatedBillTotal;
+                updates['active_shift/revenue'] = updatedRevenue;
+                if (method === 'cash') updates['active_shift/revenueCash'] = updatedCashRevenue;
+                else updates['active_shift/revenueTransfer'] = updatedTransferRevenue;
+                return db.ref().update(updates).then(() => {
+                    currentBill.items = updatedItems;
+                    currentBill.total = updatedBillTotal;
+                    currentShift.revenue = updatedRevenue;
+                    if (method === 'cash') currentShift.revenueCash = updatedCashRevenue;
+                    else currentShift.revenueTransfer = updatedTransferRevenue;
+                    renderActiveBills();
+                });
+            },
+            "Lỗi khi xóa món khỏi bill đã thanh toán"
+        );
     }
 
     function reprintBill(key) {
@@ -1410,22 +1618,39 @@
 
         if (!currentShift || !currentShift.history || !currentShift.history[key]) return;
         const bill = currentShift.history[key];
-        const method = bill.method || 'cash';
 
-        const reason = prompt("Nhập lý do xóa bill đã thanh toán (Bàn " + bill.table + " - " + bill.total.toLocaleString() + "đ):");
-        if (reason === null) return;
-        if (!reason.trim()) {
-            return alert("Vui lòng nhập lý do để xóa bill!");
-        }
+        openActionReasonModal(
+            "Xóa bill đã thanh toán",
+            "Nhập lý do xóa bill đã thanh toán (Bàn " + bill.table + " - " + bill.total.toLocaleString() + "đ).",
+            "XÓA BILL",
+            reason => {
+                if (getUserRole() !== 'Quản lý') {
+                    return alert("Chỉ có tài khoản Quản lý mới có quyền xóa hóa đơn đã thanh toán!");
+                }
 
-        logEditHistory("Xóa bill đã thanh toán", `Xóa bill Bàn ${bill.table} (Tổng tiền: ${bill.total.toLocaleString()}đ)`, reason.trim(), bill.table);
+                const currentBill = currentShift && currentShift.history && currentShift.history[key];
+                if (!currentBill) return;
+                const method = currentBill.method || 'cash';
+                logEditHistory("Xóa bill đã thanh toán", `Xóa bill Bàn ${currentBill.table} (Tổng tiền: ${currentBill.total.toLocaleString()}đ)`, reason, currentBill.table);
 
-        let updates = {};
-        updates['active_shift/revenue'] = (currentShift.revenue || 0) - bill.total;
-        if(method === 'cash') updates['active_shift/revenueCash'] = (currentShift.revenueCash||0) - bill.total;
-        else updates['active_shift/revenueTransfer'] = (currentShift.revenueTransfer||0) - bill.total;
-        updates['active_shift/history/' + key] = null;
-        db.ref().update(updates);
+                const updatedRevenue = (currentShift.revenue || 0) - currentBill.total;
+                const updatedCashRevenue = method === 'cash' ? (currentShift.revenueCash || 0) - currentBill.total : currentShift.revenueCash;
+                const updatedTransferRevenue = method === 'cash' ? currentShift.revenueTransfer : (currentShift.revenueTransfer || 0) - currentBill.total;
+                let updates = {};
+                updates['active_shift/revenue'] = updatedRevenue;
+                if (method === 'cash') updates['active_shift/revenueCash'] = updatedCashRevenue;
+                else updates['active_shift/revenueTransfer'] = updatedTransferRevenue;
+                updates['active_shift/history/' + key] = null;
+                return db.ref().update(updates).then(() => {
+                    currentShift.revenue = updatedRevenue;
+                    if (method === 'cash') currentShift.revenueCash = updatedCashRevenue;
+                    else currentShift.revenueTransfer = updatedTransferRevenue;
+                    delete currentShift.history[key];
+                    renderActiveBills();
+                });
+            },
+            "Lỗi khi xóa bill đã thanh toán"
+        );
     }
 
     function filterStats(logs) {
@@ -1500,7 +1725,7 @@
                 t.items.forEach(item => { tableTotal += item.price * item.qty; });
             }
             if (tableTotal === 0 && t.status !== 'white') {
-                db.ref('tables/' + i).update({ status: 'white', items: null, startTime: null });
+                db.ref('tables/' + i).update({ status: 'white', items: null, startTime: null, startTimestamp: null, activityLog: null });
                 t.status = 'white';
             }
 
@@ -1509,18 +1734,19 @@
             }
             countVisible++;
 
-            let serveBoxHtml = `<div onclick="event.stopPropagation(); openServeModal(${i})" style="width: 85%; margin: 2px auto 6px auto; padding: 5px 2px; font-size: 9px; text-align: center; border-radius: 6px; cursor: pointer; transition: 0.2s; ${t.needsServing ? 'background: var(--danger-gradient); color: white; font-weight: bold; border: none; box-shadow: 0 2px 5px rgba(220,53,69,0.3);' : 'background: rgba(255,255,255,0.6); color: #888; border: 1px dashed rgba(0,0,0,0.1);'}">${t.needsServing ? 'CẦN BƯNG NƯỚC' : 'TRỐNG'}</div>`;
+            let serveBoxHtml = `<div onclick="event.stopPropagation(); handleServeTap(${i})" style="width: 85%; margin: 2px auto 6px auto; padding: 5px 2px; font-size: 9px; text-align: center; border-radius: 6px; cursor: pointer; transition: 0.2s; ${t.needsServing ? 'background: var(--danger-gradient); color: white; font-weight: bold; border: none; box-shadow: 0 2px 5px rgba(220,53,69,0.3);' : 'background: rgba(255,255,255,0.6); color: #888; border: 1px dashed rgba(0,0,0,0.1);'}">${t.needsServing ? 'CẦN BƯNG NƯỚC' : 'TRỐNG'}</div>`;
 
             let priceHtml = tableTotal > 0 ? `<div class="price-display" style="color:var(--danger); font-size:12px; font-weight:bold; margin-top:2px;">${tableTotal.toLocaleString()}đ</div>` : '';
 
-            let timeText = t.startTime ? `${Math.floor((new Date()-new Date(t.startTime))/60000)}p` : '';
+            const startTimestamp = getTableStartTimestamp(t);
+            let timeText = tableTimeElapsed(startTimestamp);
             let statusDisplay = (tableTotal > 0 ? '' : 'Trống') + (timeText ? ` - ${timeText}` : '');
 
             container.innerHTML += `<div class="table-card status-${t.status}" onclick="selectTable(${i})">
                 <div style="font-size:16px; margin-bottom:4px;">🖨️</div>
                 <span style="font-size:14px; font-weight:bold;">Bàn ${i}</span>
                 ${priceHtml}
-                <div class="table-timer timer-display" style="margin-top:2px; font-size:11px; background:none; padding:0; color:#666;">${statusDisplay}</div>
+                <div class="table-timer timer-display" data-table-total="${tableTotal}" data-start-at="${startTimestamp || ''}" style="margin-top:2px; font-size:11px; background:none; padding:0; color:#666;">${statusDisplay}</div>
                 ${serveBoxHtml}
             </div>`;
         }
@@ -1529,6 +1755,41 @@
             container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: gray; font-weight: bold;">Không có bàn nào đang có hóa đơn chưa thanh toán.</div>';
         }
     }
+
+    function getTableStartTimestamp(table) {
+        if (Number.isFinite(Number(table.startTimestamp)) && Number(table.startTimestamp) > 0) return Number(table.startTimestamp);
+        if (!table.startTime) return 0;
+        const parsed = new Date(table.startTime).getTime();
+        if (Number.isFinite(parsed)) return parsed;
+        const timeMatch = String(table.startTime).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(SA|CH|AM|PM)?/i);
+        if (!timeMatch) return 0;
+        let hours = Number(timeMatch[1]);
+        const period = (timeMatch[4] || '').toUpperCase();
+        if ((period === 'CH' || period === 'PM') && hours < 12) hours += 12;
+        if ((period === 'SA' || period === 'AM') && hours === 12) hours = 0;
+        const fallback = new Date();
+        fallback.setHours(hours, Number(timeMatch[2]), Number(timeMatch[3]) || 0, 0);
+        return fallback.getTime();
+    }
+
+    function tableTimeElapsed(startTimestamp) {
+        if (!startTimestamp) return '';
+        const elapsedMinutes = Math.max(0, Math.floor((Date.now() - startTimestamp) / 60000));
+        if (elapsedMinutes < 60) return `${Math.max(1, elapsedMinutes)}p`;
+        const hours = Math.floor(elapsedMinutes / 60);
+        const minutes = elapsedMinutes % 60;
+        return minutes ? `${hours}h${minutes}p` : `${hours}h`;
+    }
+
+    function updateTableTimers() {
+        document.querySelectorAll('.timer-display').forEach(timer => {
+            const elapsed = tableTimeElapsed(Number(timer.dataset.startAt));
+            const total = Number(timer.dataset.tableTotal) || 0;
+            timer.innerText = `${total > 0 ? '' : 'Trống'}${elapsed ? `${total > 0 ? '' : ' - '}${elapsed}` : ''}`;
+        });
+    }
+
+    setInterval(updateTableTimers, 30000);
 
     let currentOrderSubView = 'menu';
 
@@ -1661,7 +1922,16 @@
         if (!hasHotCold) {
             let items = tablesData[curTable]?.items || [];
             items.unshift({fName: name, price: price, qty: 1, done: false, sent: false, orderStaff: staffName});
-            db.ref('tables/'+curTable).update({ items: items, startTime: tablesData[curTable]?.startTime || new Date().toLocaleTimeString('vi-VN'), status: tablesData[curTable]?.status === 'green' ? 'green' : 'white' });
+            const tableData = tablesData[curTable] || {};
+            const activityKey = db.ref(`tables/${curTable}/activityLog`).push().key;
+            const updates = {
+                items: items,
+                startTime: tableData.startTime || new Date().toLocaleTimeString('vi-VN'),
+                startTimestamp: getTableStartTimestamp(tableData) || Date.now(),
+                status: tableData.status === 'green' ? 'green' : 'white'
+            };
+            updates[`activityLog/${activityKey}`] = createTableActivity('Gọi món', `${name} x1`);
+            db.ref('tables/'+curTable).update(updates);
             return;
         }
 
@@ -1677,7 +1947,16 @@
         let fullName = `${tempItem.name} (${curType})${note ? ': ' + note : ''}`;
         let items = tablesData[curTable]?.items || [];
         items.unshift({fName: fullName, price: tempItem.price, qty: 1, done: false, sent: false, orderStaff: tempItem.staffName || "Admin"});
-        db.ref('tables/'+curTable).update({ items: items, startTime: tablesData[curTable]?.startTime || new Date().toLocaleTimeString('vi-VN'), status: tablesData[curTable]?.status === 'green' ? 'green' : 'white' });
+        const tableData = tablesData[curTable] || {};
+        const activityKey = db.ref(`tables/${curTable}/activityLog`).push().key;
+        const updates = {
+            items: items,
+            startTime: tableData.startTime || new Date().toLocaleTimeString('vi-VN'),
+            startTimestamp: getTableStartTimestamp(tableData) || Date.now(),
+            status: tableData.status === 'green' ? 'green' : 'white'
+        };
+        updates[`activityLog/${activityKey}`] = createTableActivity('Gọi món', `${fullName} x1`);
+        db.ref('tables/'+curTable).update(updates);
 
         document.getElementById('optNote').value = '';
         closeModal('optModal');
@@ -1691,6 +1970,11 @@
             totalQty += it.qty;
             b.innerHTML += `<div class="bill-row" onclick="openQtyEdit(${idx})"><span class="${!it.done?'item-not-done':''}" style="font-size:14px; margin-bottom:4px;"><b style="color:var(--primary)">${it.qty}x</b> ${it.fName}</span><span style="color:#555; font-weight:bold;">${(it.price * it.qty).toLocaleString()}đ</span></div>`;
         });
+        const activityLog = tablesData[curTable]?.activityLog || {};
+        const activityEntries = Object.values(activityLog).sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+        if (activityEntries.length) {
+            b.innerHTML += `<div style="padding:10px 8px; margin-top:10px; border-top:1px solid #e5e7eb;"><b style="font-size:12px; color:var(--dark);">Lịch sử order / chuyển bàn</b>${activityEntries.map(entry => `<div style="font-size:11px; color:#596579; padding:6px 0; border-bottom:1px dashed #e5e7eb;">${new Date(Number(entry.timestamp) || Date.now()).toLocaleTimeString('vi-VN')} · <b>${escapeTableActivity(entry.staffName || 'Nhân viên')}</b> · ${escapeTableActivity(entry.action || 'Thao tác')}: ${escapeTableActivity(entry.details || '')}</div>`).join('')}</div>`;
+        }
 
         const totalFormatted = total.toLocaleString() + "đ";
         const tableSummaryText = `BÀN ${curTable || 1} (${totalQty} món)`;
@@ -1811,7 +2095,8 @@
             total: total,
             method: payMethod,
             items: tableInfo.items || [],
-            payStaff: staffName
+            payStaff: staffName,
+            payStaffId: myDevId || ''
         };
 
         let updates = {};
@@ -1897,7 +2182,7 @@
     }
     function changeQty(v) { let q = parseInt(document.getElementById('qtyVal').innerText) + v; if(q >= 0) document.getElementById('qtyVal').innerText = q; }
 
-    function saveItemEdit() {
+    function saveItemEdit(reason) {
         if (curTable === null || editIdx === null) return;
         let items = tablesData[curTable].items || [];
         if (!items[editIdx]) return;
@@ -1911,8 +2196,16 @@
         if (item.sent && newQty < oldQty) {
             let isDelete = (newQty === 0);
             let promptMsg = isDelete ? `Nhập lý do xóa món ${item.fName}:` : `Nhập lý do giảm số lượng món ${item.fName} (${oldQty}x ➔ ${newQty}x):`;
-            let reason = prompt(promptMsg);
-            if (reason === null) return;
+            if (reason === undefined) {
+                openActionReasonModal(
+                    isDelete ? "Xóa món khỏi bill" : "Giảm số lượng món",
+                    promptMsg,
+                    isDelete ? "XÓA MÓN" : "CẬP NHẬT SỐ LƯỢNG",
+                    submittedReason => saveItemEdit(submittedReason),
+                    "Lỗi khi cập nhật món"
+                );
+                return;
+            }
             if (!reason.trim()) {
                 alert("Vui lòng nhập lý do!");
                 return;
@@ -1925,18 +2218,20 @@
         if (newQty === 0) {
             items.splice(editIdx, 1);
             if (items.length === 0) {
-                db.ref('tables/' + curTable).remove().then(() => {
+                return db.ref('tables/' + curTable).remove().then(() => {
                     closeModal('qtyModal');
                     renderBill();
                     renderTables();
+                }).catch(error => {
+                    alert("Lỗi khi xóa món: " + error.message);
                 });
-                return;
             } else {
-                db.ref('tables/' + curTable).update({ items: items }).then(() => {
+                return db.ref('tables/' + curTable).update({ items: items }).then(() => {
                     closeModal('qtyModal');
                     renderBill();
+                }).catch(error => {
+                    alert("Lỗi khi xóa món: " + error.message);
                 });
-                return;
             }
         }
 
@@ -1975,13 +2270,15 @@
             item.done = false;
         }
 
-        db.ref('tables/' + curTable).update({ items: items }).then(() => {
+        return db.ref('tables/' + curTable).update({ items: items }).then(() => {
             closeModal('qtyModal');
             renderBill();
+        }).catch(error => {
+            alert("Lỗi khi cập nhật món: " + error.message);
         });
     }
 
-    function toggleItemDone() {
+    function toggleItemDone(reason) {
         if (curTable === null || editIdx === null) return;
         let items = tablesData[curTable].items || [];
         if (!items[editIdx]) return;
@@ -1995,8 +2292,16 @@
         if (item.sent && newQty < oldQty) {
             let isDelete = (newQty === 0);
             let promptMsg = isDelete ? `Nhập lý do xóa món ${item.fName}:` : `Nhập lý do giảm số lượng món ${item.fName} (${oldQty}x ➔ ${newQty}x):`;
-            let reason = prompt(promptMsg);
-            if (reason === null) return;
+            if (reason === undefined) {
+                openActionReasonModal(
+                    isDelete ? "Xóa món khỏi bill" : "Giảm số lượng món",
+                    promptMsg,
+                    isDelete ? "XÓA MÓN" : "CẬP NHẬT SỐ LƯỢNG",
+                    submittedReason => toggleItemDone(submittedReason),
+                    "Lỗi khi cập nhật món"
+                );
+                return;
+            }
             if (!reason.trim()) {
                 alert("Vui lòng nhập lý do!");
                 return;
@@ -2009,18 +2314,20 @@
         if (newQty === 0) {
             items.splice(editIdx, 1);
             if (items.length === 0) {
-                db.ref('tables/' + curTable).remove().then(() => {
+                return db.ref('tables/' + curTable).remove().then(() => {
                     closeModal('qtyModal');
                     renderBill();
                     renderTables();
+                }).catch(error => {
+                    alert("Lỗi khi xóa món: " + error.message);
                 });
-                return;
             } else {
-                db.ref('tables/' + curTable).update({ items: items }).then(() => {
+                return db.ref('tables/' + curTable).update({ items: items }).then(() => {
                     closeModal('qtyModal');
                     renderBill();
+                }).catch(error => {
+                    alert("Lỗi khi xóa món: " + error.message);
                 });
-                return;
             }
         }
 
@@ -2035,9 +2342,11 @@
         }
         item.done = !item.done;
 
-        db.ref('tables/' + curTable).update({ items: items }).then(() => {
+        return db.ref('tables/' + curTable).update({ items: items }).then(() => {
             closeModal('qtyModal');
             renderBill();
+        }).catch(error => {
+            alert("Lỗi khi cập nhật món: " + error.message);
         });
     }
 
@@ -2045,8 +2354,6 @@
         if(!curTable) return;
         currentMoveMode = 'move';
         updateMoveModeUI();
-        const sel = document.getElementById('selectToTable'); sel.innerHTML = '';
-        for(let i=1; i<=40; i++) if(i != curTable) sel.innerHTML += `<option value="${i}">Bàn ${i}</option>`;
         document.getElementById('moveFrom').innerText = curTable;
         document.getElementById('moveTableModal').style.display = 'flex';
     }
@@ -2056,47 +2363,92 @@
         updateMoveModeUI();
     }
 
+    function tableHasBill(tableData) {
+        return Boolean(tableData && Array.isArray(tableData.items) && tableData.items.some(item => item && Number(item.qty) > 0));
+    }
+
+    function populateMoveTableOptions() {
+        const select = document.getElementById('selectToTable');
+        select.innerHTML = '';
+        let hasAvailableTarget = false;
+        for (let tableId = 1; tableId <= 40; tableId++) {
+            if (tableId === Number(curTable)) continue;
+            const occupied = tableHasBill(tablesData[tableId]);
+            const disabled = currentMoveMode === 'move' && occupied;
+            if (!disabled) hasAvailableTarget = true;
+            select.innerHTML += `<option value="${tableId}" ${disabled ? 'disabled' : ''}>Bàn ${tableId}${occupied ? ' — ĐANG CÓ BILL' : ''}</option>`;
+        }
+        if (!hasAvailableTarget) {
+            select.innerHTML = '<option value="">Không có bàn trống để chuyển</option>';
+            return;
+        }
+        if (!select.value || select.options[select.selectedIndex]?.disabled) {
+            const firstAvailable = Array.from(select.options).find(option => !option.disabled);
+            if (firstAvailable) select.value = firstAvailable.value;
+        }
+    }
+
     function updateMoveModeUI() {
         document.getElementById('modeMoveBtn').className = currentMoveMode === 'move' ? 'opt-btn active' : 'opt-btn';
         document.getElementById('modeMergeBtn').className = currentMoveMode === 'merge' ? 'opt-btn active' : 'opt-btn';
         document.getElementById('moveModalTitle').innerText = currentMoveMode === 'move' ? 'Chuyển bàn' : 'Gộp bàn';
+        populateMoveTableOptions();
     }
 
-    function handleMoveOrMergeTable() {
+    async function handleMoveOrMergeTable() {
         let targetTable = parseInt(document.getElementById('selectToTable').value);
         let sourceTable = curTable;
         if (!sourceTable || !targetTable) return;
+        if (sourceTable === targetTable) return alert("Không thể chuyển hoặc gộp bàn vào chính bàn hiện tại.");
 
         let sourceData = tablesData[sourceTable] || {};
         let targetData = tablesData[targetTable] || {};
 
         if (currentMoveMode === 'move') {
-            db.ref('tables/' + targetTable).set(sourceData).then(() => {
-                db.ref('tables/' + sourceTable).remove();
+            if (tableHasBill(targetData)) return alert("Bàn đích đang có bill. Vui lòng chọn bàn trống hoặc dùng chức năng gộp bàn.");
+            const movedData = { ...sourceData, activityLog: { ...(sourceData.activityLog || {}) } };
+            const moveActivityKey = db.ref(`tables/${targetTable}/activityLog`).push().key;
+            movedData.activityLog[moveActivityKey] = createTableActivity('Chuyển bàn', `Chuyển bill từ bàn ${sourceTable} sang bàn ${targetTable}`, sourceTable, targetTable);
+            try {
+                const result = await db.ref('tables/' + targetTable).transaction(current => {
+                    if (tableHasBill(current)) return;
+                    return movedData;
+                }, undefined, false);
+                if (!result.committed) return alert("Bàn đích vừa được sử dụng. Bill chưa được chuyển; vui lòng chọn bàn khác.");
+                await db.ref('tables/' + sourceTable).remove();
                 closeModal('moveTableModal');
                 closeTableOrderView(true);
                 renderTables();
-            });
+            } catch (error) {
+                alert("Không thể chuyển bàn: " + (error.message || error));
+            }
         } else {
             let sourceItems = sourceData.items || [];
             let targetItems = targetData.items || [];
 
             let mergedItems = targetItems.concat(sourceItems);
             let startTime = targetData.startTime || sourceData.startTime || new Date().toISOString();
+            let startTimestamp = getTableStartTimestamp(targetData) || getTableStartTimestamp(sourceData) || Date.now();
             let status = (targetData.status === 'red' || sourceData.status === 'red') ? 'red' : (targetData.status || sourceData.status || 'white');
             let needsServing = targetData.needsServing || sourceData.needsServing || false;
+            let activityLog = { ...(targetData.activityLog || {}), ...(sourceData.activityLog || {}) };
+            const mergeActivityKey = db.ref(`tables/${targetTable}/activityLog`).push().key;
+            activityLog[mergeActivityKey] = createTableActivity('Gộp bàn', `Gộp bill từ bàn ${sourceTable} vào bàn ${targetTable}`, sourceTable, targetTable);
 
             db.ref('tables/' + targetTable).set({
                 items: mergedItems,
                 startTime: startTime,
+                startTimestamp: startTimestamp,
                 status: status,
-                needsServing: needsServing
+                needsServing: needsServing,
+                activityLog: activityLog
             }).then(() => {
-                db.ref('tables/' + sourceTable).remove();
+                return db.ref('tables/' + sourceTable).remove();
+            }).then(() => {
                 closeModal('moveTableModal');
                 closeTableOrderView(true);
                 renderTables();
-            });
+            }).catch(error => alert("Không thể gộp bàn: " + (error.message || error)));
         }
     }
 
@@ -2111,40 +2463,57 @@
 
     function updateShiftUI() {
         const s = document.getElementById('shiftSummary');
-        if(currentShift) {
-            let staffRevenue = {};
-            if (currentShift.history) {
-                Object.values(currentShift.history).forEach(bill => {
-                    let staffName = bill.payStaff || bill.staff || "Chưa xác định";
-                    if (!staffRevenue[staffName]) {
-                        staffRevenue[staffName] = { total: 0, cash: 0, transfer: 0 };
-                    }
-                    let amt = bill.total || 0;
-                    staffRevenue[staffName].total += amt;
-                    if (bill.method === 'transfer') {
-                        staffRevenue[staffName].transfer += amt;
-                    } else {
-                        staffRevenue[staffName].cash += amt;
-                    }
+        const role = getUserRole();
+        const btnOpen = document.getElementById('btnOpen');
+        const btnClose = document.getElementById('btnClose');
+        updateStoreAccessUI();
+
+        if (currentShift) {
+            if (role === 'Thu ngân') {
+                s.innerHTML = `Ca đang mở từ: ${currentShift.start}<br><span style="font-size:12px;color:#718096;">Lịch sử thanh toán cá nhân hiển thị bên dưới.</span>`;
+            } else {
+                let staffRevenue = {};
+                if (currentShift.history) {
+                    Object.values(currentShift.history).forEach(bill => {
+                        let staffName = bill.payStaff || bill.staff || "Chưa xác định";
+                        if (!staffRevenue[staffName]) {
+                            staffRevenue[staffName] = { total: 0, cash: 0, transfer: 0 };
+                        }
+                        let amt = bill.total || 0;
+                        staffRevenue[staffName].total += amt;
+                        if (bill.method === 'transfer') {
+                            staffRevenue[staffName].transfer += amt;
+                        } else {
+                            staffRevenue[staffName].cash += amt;
+                        }
+                    });
+                }
+
+                let staffBreakdownHtml = "";
+                Object.keys(staffRevenue).forEach(staff => {
+                    let stat = staffRevenue[staff];
+                    staffBreakdownHtml += `<div style="font-size:14px; font-weight:bold; color:var(--dark); margin-top:4px;">
+                        • ${staff} : <span style="color:var(--dark);">${stat.total.toLocaleString()}đ</span>
+                        <span style="font-size:12px; font-weight:normal; color:#555;">(💵 TM: <b style="color:var(--success);">${stat.cash.toLocaleString()}đ</b> | 💳 CK: <b style="color:var(--primary);">${stat.transfer.toLocaleString()}đ</b>)</span>
+                    </div>`;
                 });
+
+                if (!staffBreakdownHtml) {
+                    staffBreakdownHtml = `<div style="font-size:13px; color:gray; margin-top:3px;">Chưa có doanh thu theo nhân viên</div>`;
+                }
+
+                s.innerHTML = `Mở lúc: ${currentShift.start}<br>💵 TM: <b style="color:var(--success);">${(currentShift.revenueCash||0).toLocaleString()}đ</b> | 💳 CK: <b style="color:var(--primary);">${(currentShift.revenueTransfer||0).toLocaleString()}đ</b><br><br><b>Doanh thu theo nhân viên:</b><br>${staffBreakdownHtml}<br>Tổng doanh thu: <b style="color:var(--danger); font-size:20px; display:inline-block; margin-top:8px;">${(currentShift.revenue||0).toLocaleString()}đ</b>`;
             }
+        } else {
+            s.innerText = "Chưa mở ca";
+        }
 
-            let staffBreakdownHtml = "";
-            Object.keys(staffRevenue).forEach(staff => {
-                let stat = staffRevenue[staff];
-                staffBreakdownHtml += `<div style="font-size:14px; font-weight:bold; color:var(--dark); margin-top:4px;">
-                    • ${staff} : <span style="color:var(--dark);">${stat.total.toLocaleString()}đ</span>
-                    <span style="font-size:12px; font-weight:normal; color:#555;">(💵 TM: <b style="color:var(--success);">${stat.cash.toLocaleString()}đ</b> | 💳 CK: <b style="color:var(--primary);">${stat.transfer.toLocaleString()}đ</b>)</span>
-                </div>`;
-            });
-
-            if (!staffBreakdownHtml) {
-                staffBreakdownHtml = `<div style="font-size:13px; color:gray; margin-top:3px;">Chưa có doanh thu theo nhân viên</div>`;
-            }
-
-            s.innerHTML = `Mở lúc: ${currentShift.start}<br>💵 TM: <b style="color:var(--success);">${(currentShift.revenueCash||0).toLocaleString()}đ</b> | 💳 CK: <b style="color:var(--primary);">${(currentShift.revenueTransfer||0).toLocaleString()}đ</b><br><br><b>Doanh thu theo nhân viên:</b><br>${staffBreakdownHtml}<br>Tổng doanh thu: <b style="color:var(--danger); font-size:20px; display:inline-block; margin-top:8px;">${(currentShift.revenue||0).toLocaleString()}đ</b>`;
-            document.getElementById('btnOpen').style.display='none'; document.getElementById('btnClose').style.display='block';
-        } else { s.innerText = "Chưa mở ca"; document.getElementById('btnOpen').style.display='block'; document.getElementById('btnClose').style.display='none'; }
+        if (btnOpen) {
+            btnOpen.style.display = role === 'Quản lý' && !currentShift ? 'block' : 'none';
+        }
+        if (btnClose) {
+            btnClose.style.display = role === 'Quản lý' && currentShift ? 'block' : 'none';
+        }
     }
 
     function saveQR() {
@@ -2498,6 +2867,28 @@
     }
 
     let targetServeTable = null;
+    const serveTapTimers = {};
+    const serveTogglePending = {};
+
+    function handleServeTap(tableId) {
+        if (serveTogglePending[tableId]) return;
+        if (serveTapTimers[tableId]) {
+            clearTimeout(serveTapTimers[tableId]);
+            delete serveTapTimers[tableId];
+            serveTogglePending[tableId] = true;
+            const needsServing = !Boolean(tablesData[tableId] && tablesData[tableId].needsServing);
+            db.ref('tables/' + tableId).update({ needsServing: needsServing }).then(() => {
+                delete serveTogglePending[tableId];
+            }).catch(error => {
+                delete serveTogglePending[tableId];
+                alert("Không thể cập nhật trạng thái bưng nước: " + (error.message || error));
+            });
+            return;
+        }
+        serveTapTimers[tableId] = setTimeout(() => {
+            delete serveTapTimers[tableId];
+        }, 400);
+    }
 
     function openServeModal(tableId) {
         targetServeTable = tableId;
