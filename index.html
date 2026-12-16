@@ -402,6 +402,9 @@
             <button class="app-home-card" onclick="openStoreScreen('printer')">
                 <span class="app-home-icon">🖨️</span><span><b>Cài đặt máy in bếp</b><small>Điều chỉnh in phiếu khi xác nhận đơn</small></span><span class="app-home-arrow">›</span>
             </button>
+            <button id="storeOrderHistoryCard" class="app-home-card" onclick="openStoreScreen('orderHistory')" style="display:none;">
+                <span class="app-home-icon">📜</span><span><b>Lịch sử order</b><small>Xem và dọn các lượt gửi in đã lưu trên Firebase</small></span><span class="app-home-arrow">›</span>
+            </button>
         </div>
 
         <div id="storeScreen-bills" class="app-screen">
@@ -454,6 +457,19 @@
                         BẬT (ON)
                     </button>
                 </div>
+            </div>
+        </div>
+        <div id="storeScreen-orderHistory" class="app-screen">
+            <div class="app-page-header">
+                <button class="app-back-btn" onclick="openStoreScreen('home')" aria-label="Quay lại">‹</button>
+                <div><h2>Lịch sử order</h2><p>Các lượt gửi in đang lưu trong Firebase</p></div>
+            </div>
+            <div class="admin-section">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+                    <div><h3 style="margin:0;">📜 Danh sách lượt gửi in</h3><small id="storeOrderHistoryStatus" style="display:block; margin-top:4px; color:#718096;">Đang tải lịch sử...</small></div>
+                    <button id="btnDeleteAllOrders" onclick="deleteAllOrderHistory()" style="background:var(--danger-gradient); color:white; border:none; padding:10px 12px; border-radius:8px; font-size:12px; font-weight:bold; cursor:pointer;">XÓA TẤT CẢ</button>
+                </div>
+                <div id="storeOrderHistoryList" style="max-height:65vh; overflow-y:auto;"></div>
             </div>
         </div>
         <div class="admin-section" style="margin-top:16px;">
@@ -1338,18 +1354,115 @@
     }
 
     function openStoreScreen(screen) {
+        if (screen === 'orderHistory' && getUserRole() !== 'Quản lý') {
+            alert("Chỉ tài khoản Quản lý mới có quyền xem lịch sử order!");
+            return;
+        }
         if (getUserRole() === 'Phục vụ') {
             updateStoreAccessUI();
             return;
         }
         setAppScreen('store', 'storeScreen-' + screen);
+        if (screen === 'orderHistory') renderOrderHistory();
     }
 
     function updateStoreAccessUI() {
-        const serviceOnly = getUserRole() === 'Phục vụ';
+        const role = getUserRole();
+        const serviceOnly = role === 'Phục vụ';
+        const historyCard = document.getElementById('storeOrderHistoryCard');
+        const historyScreen = document.getElementById('storeScreen-orderHistory');
+        if (historyCard) historyCard.style.display = role === 'Quản lý' ? 'flex' : 'none';
+        if (historyScreen) historyScreen.style.display = role === 'Quản lý' ? '' : 'none';
         ['storeScreen-home', 'storeScreen-bills', 'storeScreen-menu', 'storeScreen-printer'].forEach(id => {
             const screen = document.getElementById(id);
             if (screen) screen.style.display = serviceOnly ? 'none' : '';
+        });
+    }
+
+    let orderHistoryRequestId = 0;
+    function renderOrderHistory() {
+        if (getUserRole() !== 'Quản lý') {
+            alert("Chỉ tài khoản Quản lý mới có quyền xem lịch sử order!");
+            return;
+        }
+
+        const list = document.getElementById('storeOrderHistoryList');
+        const status = document.getElementById('storeOrderHistoryStatus');
+        if (!list || !status) return;
+
+        const requestId = ++orderHistoryRequestId;
+        status.innerText = 'Đang tải lịch sử...';
+        list.innerHTML = '';
+
+        db.ref('orders').once('value').then(snapshot => {
+            if (requestId !== orderHistoryRequestId) return;
+            if (getUserRole() !== 'Quản lý') return;
+
+            const entries = Object.entries(snapshot.val() || {}).reverse();
+            status.innerText = `${entries.length} lượt gửi in`;
+            if (entries.length === 0) {
+                list.innerHTML = '<div style="color:gray; font-size:13px; text-align:center; padding:24px 12px; background:#f9f9f9; border-radius:10px;">Chưa có lịch sử order.</div>';
+                return;
+            }
+
+            list.innerHTML = entries.map(([key, order]) => {
+                const items = Array.isArray(order && order.items) ? order.items : [];
+                const dishNames = items.map(item => typeof item === 'string' ? item : item && (item.fName || item.name)).filter(Boolean);
+                const staffName = order && (order.staffName || order.staff) || (items.find(item => item && item.orderStaff) || {}).orderStaff || 'Không rõ';
+                return `<div style="background:#f9f9f9; border:1px solid #e6e8f0; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+                        <b style="color:var(--dark);">Nhân viên: ${escapeTableActivity(staffName)}</b>
+                        <button onclick="deleteOrderHistoryEntry('${key}', this)" style="background:var(--danger-gradient); color:white; border:none; padding:7px 10px; border-radius:7px; font-size:11px; font-weight:bold; cursor:pointer;">XÓA</button>
+                    </div>
+                    <div style="color:#333; font-size:13px;">Món: ${dishNames.length ? dishNames.map(name => escapeTableActivity(name)).join(', ') : 'Không có thông tin món'}</div>
+                </div>`;
+            }).join('');
+        }).catch(error => {
+            if (requestId !== orderHistoryRequestId) return;
+            status.innerText = 'Không thể tải lịch sử order.';
+            list.innerHTML = '<div style="color:var(--danger); font-size:13px; padding:12px;">Lỗi tải lịch sử order: ' + escapeTableActivity(error.message) + '</div>';
+            console.error('Không thể tải lịch sử order:', error);
+        });
+    }
+
+    function deleteOrderHistoryEntry(key, button) {
+        if (getUserRole() !== 'Quản lý') return alert("Chỉ tài khoản Quản lý mới có quyền xóa lịch sử order!");
+        if (!confirm("Xóa lượt gửi in này khỏi lịch sử?")) return;
+        if (button) {
+            button.disabled = true;
+            button.innerText = 'ĐANG XÓA';
+        }
+        db.ref('orders/' + key).remove().then(() => {
+            renderOrderHistory();
+        }).catch(error => {
+            if (button) {
+                button.disabled = false;
+                button.innerText = 'XÓA';
+            }
+            alert("Không thể xóa lượt gửi in: " + error.message);
+        });
+    }
+
+    function deleteAllOrderHistory() {
+        if (getUserRole() !== 'Quản lý') return alert("Chỉ tài khoản Quản lý mới có quyền xóa lịch sử order!");
+        if (!confirm("Xóa toàn bộ lịch sử order? Thao tác này không thể hoàn tác.")) return;
+        const button = document.getElementById('btnDeleteAllOrders');
+        if (button) {
+            button.disabled = true;
+            button.innerText = 'ĐANG XÓA';
+        }
+        db.ref('orders').remove().then(() => {
+            if (button) {
+                button.disabled = false;
+                button.innerText = 'XÓA TẤT CẢ';
+            }
+            renderOrderHistory();
+        }).catch(error => {
+            if (button) {
+                button.disabled = false;
+                button.innerText = 'XÓA TẤT CẢ';
+            }
+            alert("Không thể xóa toàn bộ lịch sử order: " + error.message);
         });
     }
 
