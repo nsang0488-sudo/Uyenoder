@@ -98,6 +98,39 @@
         .menu-item.sold-out { background: #e9ecef; border-color: #ced4da; color: #6c757d; cursor: not-allowed; }
         .menu-item.sold-out:active { transform: none; background: #e9ecef; color: #6c757d; }
 
+        body.customer-mode .navbar,
+        body.customer-mode .tab-content,
+        body.customer-mode .mobile-bottom-nav { display: none !important; }
+        #customerView { display: none; flex: 1; min-height: 0; flex-direction: column; background: #f8f9fa; }
+        body.customer-mode #customerView { display: flex; }
+        .customer-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; background:white; border-bottom:1px solid #e5e7eb; }
+        .customer-header h1 { margin:0; color:var(--primary); font-size:18px; }
+        .customer-header button { padding:9px 13px; border:0; border-radius:9px; background:var(--dark); color:white; font-weight:bold; font-size:12px; }
+        .customer-order-content { display:flex; flex:1; min-height:0; overflow:hidden; }
+        .customer-category-list { display:flex; flex:0 0 82px; width:82px; flex-direction:column; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:0; border-right:1px solid #e5e7eb; background:white; }
+        .customer-category-btn { flex:0 0 auto; width:100%; min-height:54px; padding:9px 5px; border:0; border-bottom:1px solid #eee; border-radius:0; background:white; color:var(--dark); font-weight:bold; font-size:11px; overflow-wrap:anywhere; }
+        .customer-category-btn.active { background:var(--primary); color:white; }
+        .customer-menu-grid { flex:1; min-width:0; min-height:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); grid-auto-rows:max-content; gap:12px; padding:12px 14px 110px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; align-content:start; }
+        .customer-menu-category-heading { grid-column:1/-1; margin:4px 0 0; padding:8px 2px 4px; border-bottom:1px solid #e5e7eb; color:var(--dark); font-size:15px; }
+        .customer-menu-card { display:flex; min-width:0; flex-direction:column; overflow:hidden; border:1px solid #e5e7eb; border-radius:14px; background:white; box-shadow:0 3px 12px rgba(32,38,60,.05); }
+        .customer-menu-image { display:block; width:100%; aspect-ratio:1.2; object-fit:cover; background:#f1f3f5; }
+        .customer-menu-image-placeholder { display:grid; width:100%; aspect-ratio:1.2; place-items:center; background:#f1f3f5; color:#98a1ad; font-size:38px; }
+        .customer-menu-info { display:flex; flex:1; flex-direction:column; align-items:stretch; padding:10px; }
+        .customer-menu-info h3 { margin:0 0 5px; color:var(--dark); font-size:14px; }
+        .customer-menu-info small { color:#718096; font-size:11px; }
+        .customer-menu-price { margin-top:7px; color:var(--primary); font-size:14px; font-weight:800; }
+        .customer-menu-add { width:100%; margin-top:auto; padding:9px; border:0; border-radius:8px; background:var(--primary); color:white; font-weight:bold; }
+        .customer-menu-add:disabled { background:#adb5bd; }
+        .customer-order-queue-badge { display:none; align-items:center; justify-content:center; min-width:20px; height:20px; margin-left:5px; padding:0 6px; border-radius:999px; background:#dc3545; color:white; font-size:11px; font-weight:800; line-height:1; }
+        .customer-cart-bar { position:fixed; z-index:100; right:0; bottom:0; left:0; display:none; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid #e5e7eb; background:white; box-shadow:0 -4px 16px rgba(0,0,0,.08); }
+        body.customer-mode .customer-cart-bar.has-items { display:flex; }
+        .customer-cart-bar strong { display:block; color:var(--dark); }
+        .customer-cart-bar small { color:#718096; }
+        .customer-cart-bar button { padding:12px 16px; border:0; border-radius:10px; background:var(--primary); color:white; font-weight:bold; }
+        .customer-cart-list { max-height:40vh; overflow-y:auto; margin:14px 0; }
+        .customer-cart-row { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid #eee; font-size:13px; }
+        .customer-cart-row button { width:30px; height:30px; border:1px solid #ddd; border-radius:8px; background:white; color:var(--dark); font-size:18px; }
+
         .bill-row { padding: 12px; border-bottom: 1px dashed rgba(0,0,0,0.1); display: flex; flex-direction: column; font-size: 13px; background: white; margin-bottom: 5px; border-radius: 8px; }
         .item-not-done { color: var(--danger); font-weight: bold; }
 
@@ -140,7 +173,7 @@
         .qr-image-display { width: 100%; max-width: 200px; margin: 15px auto; display: none; border-radius: 10px; }
         .detail-item { display: flex; justify-content: space-between; font-size: 12px; color: #555; margin-top: 4px; border-bottom: 1px dotted #ddd; padding-bottom: 4px; }
 
-        #authOverlay { background: #f4f7f6; display: flex; flex-direction: column; z-index: 999999; }
+        #authOverlay { background: #f4f7f6; display: none; flex-direction: column; z-index: 999999; }
         .auth-container { background: #ffffff; padding: 30px 22px; border-radius: 16px; width: 100%; max-width: 350px; text-align: center; border: 1px solid #ddd; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
         .auth-tabs { display: flex; margin-bottom: 20px; background: #eef2f5; border-radius: 10px; padding: 4px; gap: 4px; }
         .auth-tab-btn { flex: 1; padding: 10px 0; border: none; background: transparent; font-weight: bold; font-size: 14px; border-radius: 8px; cursor: pointer; color: #666; transition: all 0.2s; }
@@ -181,6 +214,7 @@
             #adminScreen-qr,
             #storeScreen-bills,
             #storeScreen-menu,
+            #storeScreen-customerMenu,
             #storeScreen-printer { max-width: 900px; margin: 0 auto; }
             #adminScreen-revenue.app-screen.active { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(0, 1.3fr); gap: 16px; align-content: start; }
             #adminScreen-revenue .app-page-header,
@@ -215,6 +249,11 @@
             .cat-header { font-size: 13px; margin: 5px 0; }
             #lblTable { font-size: 12px !important; }
             #lblTotal { font-size: 15px !important; }
+            .customer-category-list { flex-basis:66px; width:66px; }
+            .customer-category-btn { min-height:48px; padding:8px 3px; font-size:10px; }
+            .customer-menu-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; padding:8px 8px 110px; }
+            .customer-menu-info { padding:8px; }
+            .customer-menu-info h3 { font-size:13px; }
             .bill-row { font-size: 11px; padding: 8px 5px; }
             .pos-controls { display: flex; flex-direction: column; padding: 8px; gap: 6px; }
             .pos-controls button { padding: 12px; font-size: 11px !important; margin: 0; }
@@ -237,10 +276,26 @@
         }
     </style>
 </head>
-<body>
+<body class="customer-mode">
+
+<div id="customerView">
+    <div class="customer-header">
+        <h1>UYÊN COFFEE</h1>
+        <button type="button" onclick="showStaffLogin()">NHÂN VIÊN</button>
+    </div>
+    <div class="customer-order-content">
+        <div id="customerCategoryList" class="customer-category-list"></div>
+        <div id="customerMenuGrid" class="customer-menu-grid" onscroll="updateCustomerCategoryFromScroll()"><div style="grid-column:1/-1; padding:40px 12px; text-align:center; color:#718096;">Đang tải menu...</div></div>
+    </div>
+    <div id="customerCartBar" class="customer-cart-bar">
+        <div><strong id="customerCartCount">0 món</strong><small id="customerCartTotal">0đ</small></div>
+        <button type="button" onclick="openCustomerCheckout()">XEM ĐƠN / GỬI</button>
+    </div>
+</div>
 
 <div id="authOverlay" class="modal-overlay">
     <div class="auth-container">
+        <button type="button" onclick="returnToCustomerMenu()" style="display:block; margin:0 0 12px auto; border:0; background:transparent; color:#718096; font-weight:bold;">← Menu khách</button>
         <div style="font-size: 32px; margin-bottom: 5px;">☕</div>
         <h2 style="color: var(--primary); margin: 0 0 15px 0; font-weight: 800; font-size: 20px; letter-spacing: 0.5px;">UYÊN COFFEE</h2>
 
@@ -283,9 +338,11 @@
     <div id="table-subtabs" style="display: flex; background: #ffffff; border-bottom: 1px solid #ddd; flex-shrink: 0;">
         <button id="subtab-btn-tables" onclick="switchTableSubTab('tables')" style="flex:1; padding: 12px; border: none; background: transparent; font-weight: bold; font-size: 13px; cursor: pointer; border-bottom: 3px solid var(--primary); color: var(--primary);">🪑 Tất cả bàn</button>
         <button id="subtab-btn-bills" onclick="switchTableSubTab('bills')" style="flex:1; padding: 12px; border: none; background: transparent; font-weight: bold; font-size: 13px; cursor: pointer; color: #666;">🧾 Hóa đơn chưa thanh toán</button>
+        <button id="subtab-btn-customerOrders" onclick="switchTableSubTab('customerOrders')" style="flex:1; padding: 12px; border: none; background: transparent; font-weight: bold; font-size: 13px; cursor: pointer; color: #666;">🔔 Khách đợi <span id="customerOrderQueueBadge" class="customer-order-queue-badge" aria-hidden="true">0</span></button>
     </div>
 
     <div id="list-tables" class="tables-grid"></div>
+    <div id="customerOrdersList" style="display:none; flex:1; overflow-y:auto; padding:14px;"></div>
 
     <div id="table-order-view" class="order-container" style="display: none; flex-direction: column;">
         <div id="order-top-header" style="background: var(--primary); color: white; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; font-weight: bold; font-size: 16px;">
@@ -399,6 +456,9 @@
             <button class="app-home-card" onclick="openStoreScreen('menu')">
                 <span class="app-home-icon">☕</span><span><b>Quản lý menu món</b><small>Thêm và cập nhật món trong cửa hàng</small></span><span class="app-home-arrow">›</span>
             </button>
+            <button class="app-home-card" onclick="openStoreScreen('customerMenu')">
+                <span class="app-home-icon">🖼️</span><span><b>Menu khách (ảnh)</b><small>Gắn ảnh cho món hiển thị trên menu QR</small></span><span class="app-home-arrow">›</span>
+            </button>
             <button class="app-home-card" onclick="openStoreScreen('printer')">
                 <span class="app-home-icon">🖨️</span><span><b>Cài đặt máy in bếp</b><small>Điều chỉnh in phiếu khi xác nhận đơn</small></span><span class="app-home-arrow">›</span>
             </button>
@@ -428,6 +488,7 @@
                 <input id="inCategory" placeholder="Nhóm món (VD: Cà phê, Sinh tố...)" style="width:100%;padding:14px;margin-bottom:8px;border:1px solid #ddd; border-radius: 10px; background: white;">
                 <input id="inName" placeholder="Tên món" style="width:100%;padding:14px;margin-bottom:8px;border:1px solid #ddd; border-radius: 10px; background: white;">
                 <input id="inPrice" type="number" placeholder="Giá" style="width:100%;padding:14px;margin-bottom:12px;border:1px solid #ddd; border-radius: 10px; background: white;">
+                <input id="inCustomerImageUrl" type="url" placeholder="Link ảnh hiển thị menu khách (https://...)" style="width:100%;padding:14px;margin-bottom:12px;border:1px solid #ddd; border-radius:10px; background:white;">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                     <input type="checkbox" id="inHasHotCold" checked style="width:20px; height:20px; cursor:pointer;">
                     <label for="inHasHotCold" style="font-size:14px; font-weight:bold; cursor:pointer; margin:0;">Có chọn Nóng / Đá</label>
@@ -435,6 +496,14 @@
                 <button onclick="addMenu()" style="width:100%;padding:14px;background:var(--primary-gradient);color:white;border:none;border-radius:10px; font-weight: bold;">THÊM MÓN</button>
                 <div id="adminMenu" style="margin-top:15px; max-height:300px; overflow-y:auto; padding-right: 5px;"></div>
             </div>
+        </div>
+
+        <div id="storeScreen-customerMenu" class="app-screen">
+            <div class="app-page-header">
+                <button class="app-back-btn" onclick="openStoreScreen('home')" aria-label="Quay lại">‹</button>
+                <div><h2>Menu khách (ảnh)</h2><p>Thêm link ảnh cho món hiển thị khi khách quét QR</p></div>
+            </div>
+            <div id="customerMenuSettingsList" class="admin-section"></div>
         </div>
 
         <div id="storeScreen-printer" class="app-screen">
@@ -595,6 +664,7 @@
         <input id="editMenuCategory" placeholder="Nhóm món (VD: Cà phê)" class="auth-input">
         <input id="editMenuName" placeholder="Tên món" class="auth-input">
         <input id="editMenuPrice" type="number" placeholder="Giá" class="auth-input">
+        <input id="editMenuImageUrl" type="url" placeholder="Link ảnh menu khách (https://...)" class="auth-input">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:15px;">
             <input type="checkbox" id="editMenuHasHotCold" style="width:20px; height:20px; cursor:pointer;">
             <label for="editMenuHasHotCold" style="font-size:14px; font-weight:bold; cursor:pointer; margin:0;">Có chọn Nóng / Đá</label>
@@ -626,6 +696,27 @@
 </div>
 
 <div id="optModal" class="modal-overlay"><div class="modal"><h3 id="optTitle" style="margin-top:0; color:var(--dark); text-align:center;"></h3><div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px;"><button id="optNong" class="opt-btn" onclick="curType='Nóng'; updateOptUI()">NÓNG</button><button id="optDa" class="opt-btn" onclick="curType='Đá'; updateOptUI()">ĐÁ</button></div><input id="optNote" placeholder="Ghi chú..." style="width:100%; padding:15px; border:1px solid #ddd; border-radius:10px; margin-bottom:20px; background:white;"><button onclick="confirmAdd()" style="width:100%; background:var(--primary-gradient); color:white; padding:15px; border:none; border-radius:10px; font-weight:bold;">THÊM VÀO ĐƠN</button><p onclick="closeModal('optModal')" style="text-align:center; margin-top:15px; color:gray; cursor:pointer; font-weight:bold;">Hủy</p></div></div>
+<div id="customerOptionsModal" class="modal-overlay"><div class="modal">
+    <h3 id="customerOptionTitle" style="margin-top:0; text-align:center; color:var(--dark);"></h3>
+    <div id="customerHotColdOptions" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+        <button id="customerHotButton" class="opt-btn" onclick="setCustomerItemType('Nóng')">NÓNG</button>
+        <button id="customerColdButton" class="opt-btn active" onclick="setCustomerItemType('Đá')">ĐÁ</button>
+    </div>
+    <input id="customerItemNote" maxlength="160" placeholder="Ghi chú món (không bắt buộc)" style="width:100%; padding:13px; border:1px solid #ddd; border-radius:10px; margin-bottom:14px; background:white;">
+    <button onclick="addCustomerItemToCart()" style="width:100%; background:var(--primary); color:white; padding:13px; border:0; border-radius:10px; font-weight:bold;">THÊM MÓN</button>
+    <p onclick="closeModal('customerOptionsModal')" style="text-align:center; margin:14px 0 0; color:gray; cursor:pointer; font-weight:bold;">Hủy</p>
+</div></div>
+<div id="customerCheckoutModal" class="modal-overlay"><div class="modal">
+    <h3 style="margin-top:0; color:var(--dark);">Xác nhận đơn hàng</h3>
+    <div id="customerCheckoutItems" class="customer-cart-list"></div>
+    <div style="font-weight:bold; margin-bottom:14px;">Tạm tính: <span id="customerCheckoutTotal" style="color:var(--primary);">0đ</span></div>
+    <label for="customerTableSelect" style="display:block; margin-bottom:7px; font-size:13px; font-weight:bold;">Chọn số bàn (bắt buộc)</label>
+    <select id="customerTableSelect" required style="width:100%; padding:13px; margin-bottom:14px; border:1px solid #ddd; border-radius:10px; background:white;">
+        <option value="">-- Chọn bàn --</option>
+    </select>
+    <button id="customerSubmitOrderButton" onclick="submitCustomerOrder()" style="width:100%; background:var(--primary); color:white; padding:13px; border:0; border-radius:10px; font-weight:bold;">GỬI ĐƠN CHỜ DUYỆT</button>
+    <p onclick="closeModal('customerCheckoutModal')" style="text-align:center; margin:14px 0 0; color:gray; cursor:pointer; font-weight:bold;">Quay lại chọn món</p>
+</div></div>
 <div id="qtyModal" class="modal-overlay"><div class="modal"><h3 style="margin-top:0;">Sửa món</h3><p id="qtyName" style="font-weight:bold; color:var(--primary); font-size:16px; text-align:center;"></p><div style="display:flex; justify-content:center; align-items:center; gap:20px; margin:20px 0;"><button class="opt-btn" style="width:60px; height:60px; font-size:24px; border-radius:15px;" onclick="changeQty(-1)">-</button><b id="qtyVal" style="font-size:35px; width: 40px; text-align:center;">1</b><button class="opt-btn" style="width:60px; height:60px; font-size:24px; border-radius:15px;" onclick="changeQty(1)">+</button></div><input id="editItemNote" placeholder="Thêm ghi chú món..." style="width:100%; padding:14px; border:1px solid #ddd; border-radius:10px; margin-bottom:15px; background:white;"><button onclick="saveItemEdit()" style="width:100%; background:var(--primary-gradient); color:white; padding:15px; border:none; border-radius:10px; font-weight:bold; margin-bottom:12px;">LƯU</button><button id="btnItemDone" onclick="toggleItemDone()" style="width:100%; background:var(--success-gradient); color:white; padding:15px; border:none; border-radius:10px; font-weight:bold;">XONG</button><p onclick="closeModal('qtyModal')" style="text-align:center; margin-top:15px; color:gray; cursor:pointer; font-weight:bold;">Đóng</p></div></div>
 
 <div id="moveTableModal" class="modal-overlay">
@@ -747,6 +838,15 @@
     let currentRegCode = "";
     let isAdmin = false;
     let allDevicesData = {};
+    let customerOrderQueueData = {};
+    let customerOrderQueueRef = null;
+    let customerOrderDrafts = {};
+    let customerOrderEditSaving = {};
+    let customerCart = [];
+    let customerPendingMenuKey = null;
+    let customerPendingType = 'Đá';
+    let customerSelectedCategory = null;
+    let staffLoginRequested = false;
 
     db.ref('settings/regCode').on('value', s => {
         currentRegCode = s.val() || "Chưa có";
@@ -782,15 +882,26 @@
     }
 
     function checkDeviceAuth(devices) {
-        if (isAdmin) return;
+        if (isAdmin) {
+            setCustomerMode(false);
+            startCustomerOrderQueueListener();
+            return;
+        }
 
         const myDevId = localStorage.getItem('uc_dev_id');
         const myDevPass = localStorage.getItem('uc_dev_pass');
 
         if (!myDevId || !devices[myDevId] || devices[myDevId].password !== myDevPass) {
-            document.getElementById('authOverlay').style.display = 'flex';
+            if (staffLoginRequested) {
+                document.body.classList.remove('customer-mode');
+                document.getElementById('authOverlay').style.display = 'flex';
+            } else {
+                setCustomerMode(true);
+            }
         } else {
+            setCustomerMode(false);
             document.getElementById('authOverlay').style.display = 'none';
+            startCustomerOrderQueueListener();
         }
         updateAdminNavVisibility();
     }
@@ -830,6 +941,59 @@
         })[char]);
     }
 
+    function setCustomerMode(enabled) {
+        document.body.classList.toggle('customer-mode', enabled);
+        if (enabled) {
+            staffLoginRequested = false;
+            document.getElementById('authOverlay').style.display = 'none';
+            stopCustomerOrderQueueListener();
+        }
+    }
+
+    function showStaffLogin() {
+        const password = prompt("Nhập mã nhân viên để tiếp tục:");
+        if (password === null) return;
+        if (password !== '1111') {
+            alert("Mã nhân viên không đúng.");
+            return;
+        }
+        staffLoginRequested = true;
+        setCustomerMode(false);
+        staffLoginRequested = true;
+        document.getElementById('authOverlay').style.display = 'flex';
+        switchAuthTab('login');
+    }
+
+    function returnToCustomerMenu() {
+        setCustomerMode(true);
+    }
+
+    function startCustomerOrderQueueListener() {
+        const deviceId = localStorage.getItem('uc_dev_id');
+        if (!isAdmin && (!deviceId || !allDevicesData[deviceId])) return;
+        if (customerOrderQueueRef) return;
+
+        customerOrderQueueRef = db.ref('customer_order_queue');
+        customerOrderQueueRef.on('value', snapshot => {
+            customerOrderQueueData = snapshot.val() || {};
+            updateCustomerOrderQueueCount();
+            if (currentTableSubTab === 'customerOrders') renderCustomerOrderQueue();
+        }, error => {
+            const list = document.getElementById('customerOrdersList');
+            if (list) list.innerHTML = `<p style="color:var(--danger);">Không thể tải đơn khách: ${escapeTableActivity(error.message)}</p>`;
+            console.error('Không thể tải hàng đợi đơn khách:', error);
+        });
+    }
+
+    function stopCustomerOrderQueueListener() {
+        if (customerOrderQueueRef) customerOrderQueueRef.off();
+        customerOrderQueueRef = null;
+        customerOrderQueueData = {};
+        customerOrderDrafts = {};
+        customerOrderEditSaving = {};
+        updateCustomerOrderQueueCount();
+    }
+
     function handleLogin() {
         const phone = (document.getElementById('loginPhone').value || '').trim();
         const pass = (document.getElementById('loginPass').value || '').trim();
@@ -852,6 +1016,9 @@
             localStorage.setItem('uc_dev_id', matchedDevId);
             localStorage.setItem('uc_dev_pass', pass);
             document.getElementById('authOverlay').style.display = 'none';
+            staffLoginRequested = false;
+            setCustomerMode(false);
+            startCustomerOrderQueueListener();
             updateAdminNavVisibility();
             updateShiftUI();
             renderActiveBills();
@@ -870,7 +1037,7 @@
         switchAuthTab('login');
         closeTableOrderView(true);
         showTab('tables');
-        document.getElementById('authOverlay').style.display = 'flex';
+        setCustomerMode(true);
         updateAdminNavVisibility();
         updateShiftUI();
         renderActiveBills();
@@ -907,6 +1074,9 @@
             localStorage.setItem('uc_dev_id', newDevId);
             localStorage.setItem('uc_dev_pass', pass);
             document.getElementById('authOverlay').style.display = 'none';
+            staffLoginRequested = false;
+            setCustomerMode(false);
+            startCustomerOrderQueueListener();
             updateAdminNavVisibility();
             updateShiftUI();
             renderActiveBills();
@@ -974,7 +1144,14 @@
         });
     }
 
-    db.ref('menu').on('value', s => { menuData = s.val()||{}; renderMenu(); renderAdminMenu(); });
+    db.ref('menu').on('value', s => {
+        menuData = s.val() || {};
+        renderMenu();
+        renderAdminMenu();
+        renderCustomerMenu();
+        renderCustomerMenuSettings();
+        renderCustomerCart();
+    });
     db.ref('tables').on('value', s => { tablesData = s.val()||{}; renderTables(); if(curTable) renderBill(); });
 
     db.ref('active_shift').on('value', s => { currentShift = s.val(); updateShiftUI(); renderActiveBills(); });
@@ -1259,6 +1436,12 @@
 
     window.addEventListener('DOMContentLoaded', () => {
         updateKitchenPrintUI();
+        const tableSelect = document.getElementById('customerTableSelect');
+        if (tableSelect && tableSelect.options.length === 1) {
+            for (let table = 1; table <= 40; table++) {
+                tableSelect.add(new Option('Bàn ' + table, String(table)));
+            }
+        }
     });
 
     function toggleKitchenPrint() {
@@ -1336,6 +1519,9 @@
             return;
         }
         isAdmin = true;
+        staffLoginRequested = false;
+        setCustomerMode(false);
+        startCustomerOrderQueueListener();
         document.getElementById('authOverlay').style.display = 'none';
         showTab('admin');
     }
@@ -1364,6 +1550,7 @@
         }
         setAppScreen('store', 'storeScreen-' + screen);
         if (screen === 'orderHistory') renderOrderHistory();
+        else if (screen === 'customerMenu') renderCustomerMenuSettings();
     }
 
     function updateStoreAccessUI() {
@@ -1373,7 +1560,7 @@
         const historyScreen = document.getElementById('storeScreen-orderHistory');
         if (historyCard) historyCard.style.display = role === 'Quản lý' ? 'flex' : 'none';
         if (historyScreen) historyScreen.style.display = role === 'Quản lý' ? '' : 'none';
-        ['storeScreen-home', 'storeScreen-bills', 'storeScreen-menu', 'storeScreen-printer'].forEach(id => {
+        ['storeScreen-home', 'storeScreen-bills', 'storeScreen-menu', 'storeScreen-customerMenu', 'storeScreen-printer'].forEach(id => {
             const screen = document.getElementById(id);
             if (screen) screen.style.display = serviceOnly ? 'none' : '';
         });
@@ -1796,22 +1983,20 @@
             alert("Vui lòng bấm XÁC NHẬN đơn hàng trước khi chuyển tab!");
             return;
         }
+        if (!['tables', 'bills', 'customerOrders'].includes(sub)) return;
         currentTableSubTab = sub;
-        const btnTables = document.getElementById('subtab-btn-tables');
-        const btnBills = document.getElementById('subtab-btn-bills');
-        if (sub === 'tables') {
-            btnTables.style.borderBottom = '3px solid var(--primary)';
-            btnTables.style.color = 'var(--primary)';
-            btnBills.style.borderBottom = 'none';
-            btnBills.style.color = '#666';
-        } else {
-            btnBills.style.borderBottom = '3px solid var(--primary)';
-            btnBills.style.color = 'var(--primary)';
-            btnTables.style.borderBottom = 'none';
-            btnTables.style.color = '#666';
-        }
+        [['tables', 'subtab-btn-tables'], ['bills', 'subtab-btn-bills'], ['customerOrders', 'subtab-btn-customerOrders']].forEach(([tab, id]) => {
+            const button = document.getElementById(id);
+            button.style.borderBottom = sub === tab ? '3px solid var(--primary)' : 'none';
+            button.style.color = sub === tab ? 'var(--primary)' : '#666';
+        });
         closeTableOrderView();
-        renderTables();
+        const tableList = document.getElementById('list-tables');
+        const queueList = document.getElementById('customerOrdersList');
+        tableList.style.display = sub === 'customerOrders' ? 'none' : 'grid';
+        queueList.style.display = sub === 'customerOrders' ? 'block' : 'none';
+        if (sub === 'customerOrders') renderCustomerOrderQueue();
+        else renderTables();
     }
 
     function closeTableOrderView(force = false) {
@@ -1867,6 +2052,321 @@
         if (currentTableSubTab === 'bills' && countVisible === 0) {
             container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: gray; font-weight: bold;">Không có bàn nào đang có hóa đơn chưa thanh toán.</div>';
         }
+    }
+
+    function updateCustomerOrderQueueCount() {
+        const button = document.getElementById('subtab-btn-customerOrders');
+        const badge = document.getElementById('customerOrderQueueBadge');
+        if (!button || !badge) return;
+        const count = Object.values(customerOrderQueueData || {}).filter(order => order && order.status === 'pending').length;
+        badge.textContent = count;
+        badge.style.display = count ? 'inline-flex' : 'none';
+        button.setAttribute('aria-label', count ? `Khách đợi, ${count} đơn chưa duyệt` : 'Khách đợi');
+    }
+
+    function renderCustomerOrderQueue() {
+        const list = document.getElementById('customerOrdersList');
+        if (!list) return;
+        if (getUserRole() === 'Phục vụ') {
+            list.innerHTML = '<p style="padding:24px; text-align:center; color:var(--danger);">Chỉ nhân viên có quyền quản lý hóa đơn mới xem được đơn khách.</p>';
+            return;
+        }
+
+        const entries = Object.entries(customerOrderQueueData || {}).filter(([, order]) => order && (order.status === 'pending' || order.status === 'approving')).reverse();
+        const activeKeys = new Set(entries.map(([key]) => key));
+        Object.keys(customerOrderDrafts).forEach(key => {
+            if (!activeKeys.has(key)) delete customerOrderDrafts[key];
+        });
+        if (!entries.length) {
+            list.innerHTML = '<p style="padding:36px 12px; text-align:center; color:#718096;">Hiện không có khách nào đang chờ duyệt.</p>';
+            return;
+        }
+
+        list.innerHTML = entries.map(([key, order]) => {
+            const table = Number(order.table) || 0;
+            const draft = customerOrderDrafts[key];
+            const isEditing = Boolean(draft && order.status === 'pending');
+            const items = isEditing ? draft.items : (Array.isArray(order.items) ? order.items : []);
+            const total = isEditing
+                ? calculateCustomerOrderTotal(items)
+                : (Number(order.total) || 0);
+            const isApproving = order.status === 'approving';
+            const itemLines = isEditing
+                ? items.map((item, index) => {
+                    const itemName = String(item.name || item.fName || 'Món');
+                    const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
+                    const type = String(item.type || 'Không áp dụng');
+                    const typeOptions = [...new Set([type, 'Nóng', 'Đá', 'Không áp dụng'])];
+                    return `<div style="padding:10px 0; border-bottom:1px dashed #e5e7eb;">
+                        <div style="display:flex; justify-content:space-between; gap:8px;"><b>${escapeTableActivity(itemName)}</b><b>${((Number(item.price) || 0) * qty).toLocaleString()}đ</b></div>
+                        <div style="display:flex; align-items:center; gap:7px; margin:8px 0;">
+                            <button onclick="changeCustomerOrderDraftQuantity('${escapeTableActivity(key)}',${index},-1)" ${qty <= 1 ? 'disabled' : ''} aria-label="Giảm số lượng" style="width:32px; height:32px; border:1px solid #ddd; border-radius:7px; background:white;">−</button>
+                            <b>${qty}</b>
+                            <button onclick="changeCustomerOrderDraftQuantity('${escapeTableActivity(key)}',${index},1)" aria-label="Tăng số lượng" style="width:32px; height:32px; border:1px solid #ddd; border-radius:7px; background:white;">+</button>
+                            <button onclick="removeCustomerOrderDraftItem('${escapeTableActivity(key)}',${index})" style="margin-left:auto; padding:7px 9px; border:0; border-radius:7px; background:var(--danger); color:white;">XÓA MÓN</button>
+                        </div>
+                        <div style="display:grid; grid-template-columns:110px 1fr; gap:7px;">
+                            <select onchange="updateCustomerOrderDraftItem('${escapeTableActivity(key)}',${index},'type',this.value)" style="min-width:0; padding:8px; border:1px solid #ddd; border-radius:7px; background:white;">${typeOptions.map(option => `<option value="${escapeTableActivity(option)}" ${option === type ? 'selected' : ''}>${escapeTableActivity(option)}</option>`).join('')}</select>
+                            <input maxlength="160" value="${escapeTableActivity(item.note || '')}" onchange="updateCustomerOrderDraftItem('${escapeTableActivity(key)}',${index},'note',this.value)" placeholder="Ghi chú món" style="min-width:0; padding:8px; border:1px solid #ddd; border-radius:7px;">
+                        </div>
+                    </div>`;
+                }).join('')
+                : items.map(item => `<div style="padding:5px 0; border-bottom:1px dashed #e5e7eb;">${Number(item.qty) || 1} × ${escapeTableActivity(item.fName || item.name || 'Món')} <b style="float:right;">${((Number(item.price) || 0) * (Number(item.qty) || 1)).toLocaleString()}đ</b></div>`).join('');
+            const time = order.timestamp ? new Date(Number(order.timestamp)).toLocaleString('vi-VN') : 'Không rõ thời gian';
+            const menuOptions = Object.entries(menuData || {})
+                .filter(([, item]) => item && typeof item === 'object' && !Array.isArray(item) && !isCustomerMenuItemSoldOut(item) && getCustomerMenuItemName(item) && getCustomerMenuItemPrice(item) > 0)
+                .map(([menuKey, item]) => `<option value="${escapeTableActivity(menuKey)}">${escapeTableActivity(getCustomerMenuItemName(item))} · ${getCustomerMenuItemPrice(item).toLocaleString()}đ</option>`)
+                .join('');
+            const safeKey = escapeTableActivity(key);
+            const actions = isEditing
+                ? `<div style="display:grid; gap:8px; margin-top:10px;">
+                    <div style="display:flex; gap:8px;">
+                        <select id="customerOrderAddMenu-${safeKey}" ${menuOptions ? '' : 'disabled'} style="flex:1; min-width:0; padding:9px; border:1px solid #ddd; border-radius:8px; background:white;"><option value="">-- Chọn món để thêm --</option>${menuOptions}</select>
+                        <button onclick="addCustomerOrderDraftItem('${safeKey}')" ${menuOptions ? '' : 'disabled'} style="padding:9px; border:0; border-radius:8px; background:var(--primary); color:white; font-weight:bold;">THÊM</button>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button onclick="saveCustomerOrderDraft('${safeKey}')" ${customerOrderEditSaving[key] ? 'disabled' : ''} style="flex:1; padding:10px; border:0; border-radius:8px; background:var(--success); color:white; font-weight:bold;">${customerOrderEditSaving[key] ? 'ĐANG LƯU...' : 'LƯU CHỈNH SỬA'}</button>
+                        <button onclick="cancelCustomerOrderEdit('${safeKey}')" ${customerOrderEditSaving[key] ? 'disabled' : ''} style="padding:10px; border:1px solid #ddd; border-radius:8px; background:white;">HỦY</button>
+                    </div>
+                </div>`
+                : `<div style="display:flex; gap:8px;">
+                    <button ${isApproving ? 'disabled' : ''} onclick="startCustomerOrderEdit('${safeKey}')" style="padding:10px; border:1px solid #ddd; border-radius:8px; background:white; font-weight:bold;">CHỈNH SỬA</button>
+                    <button ${isApproving ? 'disabled' : ''} onclick="approveCustomerOrder('${safeKey}')" style="flex:1; padding:10px; border:0; border-radius:8px; background:var(--success); color:white; font-weight:bold;">${isApproving ? 'ĐANG DUYỆT...' : 'DUYỆT VÀO BÀN'}</button>
+                    <button ${isApproving ? 'disabled' : ''} onclick="rejectCustomerOrder('${safeKey}')" style="padding:10px; border:0; border-radius:8px; background:var(--danger); color:white; font-weight:bold;">TỪ CHỐI</button>
+                </div>`;
+            return `<div style="padding:14px; margin-bottom:12px; border:1px solid #e5e7eb; border-left:4px solid var(--primary); border-radius:12px; background:white;">
+                <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
+                    <div><b style="color:var(--dark);">Đơn khách · Bàn ${table}</b><div style="margin-top:4px; color:#718096; font-size:11px;">${escapeTableActivity(time)}</div></div>
+                    <b style="color:var(--primary);">${total.toLocaleString()}đ</b>
+                </div>
+                ${isEditing ? '<small style="display:block; color:#718096; margin-top:8px;">Giá món theo menu, không thể chỉnh sửa.</small>' : ''}
+                <div style="margin:10px 0;">${itemLines}</div>
+                ${actions}
+            </div>`;
+        }).join('');
+    }
+
+    function calculateCustomerOrderTotal(items) {
+        return items.reduce((sum, item) => sum + (Number(item.price) || 0) * (Math.max(1, Math.floor(Number(item.qty) || 1))), 0);
+    }
+
+    function getCustomerOrderItemsSignature(items) {
+        return JSON.stringify((Array.isArray(items) ? items : []).map(item => [
+            String(item && (item.name || item.fName) || ''),
+            Number(item && item.price) || 0,
+            Number(item && item.qty) || 0,
+            String(item && item.type || ''),
+            String(item && item.note || '')
+        ]));
+    }
+
+    function buildCustomerOrderItemName(item) {
+        const name = String(item.name || item.fName || 'Món').trim();
+        const type = item.type && item.type !== 'Không áp dụng' ? ` (${item.type})` : '';
+        const note = item.note ? `: ${String(item.note).trim()}` : '';
+        return `${name}${type}${note}`;
+    }
+
+    function startCustomerOrderEdit(key) {
+        if (getUserRole() === 'Phục vụ') return alert("Bạn không có quyền chỉnh sửa đơn khách.");
+        const order = customerOrderQueueData[key];
+        if (!order || order.status !== 'pending') return alert("Đơn này không còn chờ duyệt.");
+        const items = Array.isArray(order.items) ? order.items : [];
+        if (!items.length) return alert("Đơn không có món để chỉnh sửa.");
+        customerOrderDrafts[key] = {
+            items: items.map(item => ({ ...item })),
+            baseItemsSignature: getCustomerOrderItemsSignature(items)
+        };
+        renderCustomerOrderQueue();
+    }
+
+    function changeCustomerOrderDraftQuantity(key, index, change) {
+        const draft = customerOrderDrafts[key];
+        if (!draft || !draft.items[index]) return;
+        const nextQuantity = Math.floor(Number(draft.items[index].qty) || 1) + change;
+        if (nextQuantity < 1) return;
+        draft.items[index].qty = nextQuantity;
+        renderCustomerOrderQueue();
+    }
+
+    function removeCustomerOrderDraftItem(key, index) {
+        const draft = customerOrderDrafts[key];
+        if (!draft) return;
+        draft.items.splice(index, 1);
+        renderCustomerOrderQueue();
+    }
+
+    function updateCustomerOrderDraftItem(key, index, field, value) {
+        const draft = customerOrderDrafts[key];
+        const item = draft && draft.items[index];
+        if (!item || !['type', 'note'].includes(field)) return;
+        item.name = String(item.name || item.fName || 'Món').trim();
+        item[field] = field === 'note' ? String(value || '').trim() : String(value || 'Không áp dụng');
+        item.fName = buildCustomerOrderItemName(item);
+    }
+
+    function addCustomerOrderDraftItem(key) {
+        const draft = customerOrderDrafts[key];
+        const select = document.getElementById(`customerOrderAddMenu-${key}`);
+        const menuItem = select && menuData[select.value];
+        if (!draft || !menuItem || isCustomerMenuItemSoldOut(menuItem)) return;
+        const name = getCustomerMenuItemName(menuItem);
+        const price = getCustomerMenuItemPrice(menuItem);
+        if (!name || price <= 0) return alert("Món này thiếu tên hoặc giá hợp lệ trong menu.");
+        const item = {
+            name,
+            price,
+            qty: 1,
+            type: menuItem.hasHotCold === false ? 'Không áp dụng' : 'Đá',
+            note: '',
+            done: false,
+            sent: false,
+            orderStaff: 'Khách QR'
+        };
+        item.fName = buildCustomerOrderItemName(item);
+        draft.items.push(item);
+        renderCustomerOrderQueue();
+    }
+
+    function cancelCustomerOrderEdit(key) {
+        if (customerOrderEditSaving[key]) return;
+        delete customerOrderDrafts[key];
+        renderCustomerOrderQueue();
+    }
+
+    async function saveCustomerOrderDraft(key) {
+        if (customerOrderEditSaving[key]) return;
+        if (getUserRole() === 'Phục vụ') return alert("Bạn không có quyền chỉnh sửa đơn khách.");
+        const draft = customerOrderDrafts[key];
+        if (!draft || !draft.items.length) return alert("Đơn phải còn ít nhất một món. Nếu cần, hãy từ chối đơn.");
+        const items = draft.items.map(item => {
+            const normalized = { ...item };
+            normalized.name = String(item.name || item.fName || '').trim();
+            normalized.price = Number(item.price);
+            normalized.qty = Math.floor(Number(item.qty));
+            normalized.type = String(item.type || 'Không áp dụng');
+            normalized.note = String(item.note || '').trim();
+            normalized.fName = buildCustomerOrderItemName(normalized);
+            return normalized;
+        });
+        if (items.some(item => !item.name || !Number.isFinite(item.price) || item.price <= 0 || !Number.isInteger(item.qty) || item.qty < 1)) {
+            return alert("Thông tin món trong đơn không hợp lệ; vui lòng kiểm tra món, giá và số lượng.");
+        }
+
+        customerOrderEditSaving[key] = true;
+        renderCustomerOrderQueue();
+        try {
+            const actor = getCurrentStaffName();
+            const result = await db.ref('customer_order_queue/' + key).transaction(order => {
+                if (!order || order.status !== 'pending' || getCustomerOrderItemsSignature(order.items) !== draft.baseItemsSignature) return;
+                return {
+                    ...order,
+                    items,
+                    total: calculateCustomerOrderTotal(items),
+                    editedBy: actor,
+                    editedAt: Date.now()
+                };
+            }, undefined, false);
+            if (!result.committed) throw new Error("Đơn đã được thay đổi hoặc đang được nhân viên khác xử lý. Hãy tải lại danh sách.");
+            delete customerOrderDrafts[key];
+        } catch (error) {
+            alert("Không thể lưu chỉnh sửa đơn khách: " + error.message);
+            console.error('Không thể lưu chỉnh sửa đơn khách QR:', error);
+        } finally {
+            delete customerOrderEditSaving[key];
+            renderCustomerOrderQueue();
+        }
+    }
+
+    async function approveCustomerOrder(key) {
+        if (getUserRole() === 'Phục vụ') return alert("Bạn không có quyền duyệt đơn khách.");
+        if (!currentShift) return alert("Cần mở ca trước khi duyệt đơn khách.");
+
+        const actor = getCurrentStaffName();
+        const shouldPrint = isKitchenPrintEnabled;
+        const queueRef = db.ref('customer_order_queue/' + key);
+        let claimedOrder = null;
+        let tableUpdated = false;
+        let kitchenOrderSent = false;
+        try {
+            const claim = await queueRef.transaction(order => {
+                if (!order || order.status !== 'pending') return;
+                return { ...order, status: 'approving', approvedBy: actor, approvedAt: Date.now() };
+            });
+            if (!claim.committed) return alert("Đơn này đã được nhân viên khác xử lý.");
+            claimedOrder = claim.snapshot.val();
+
+            const tableId = Number(claimedOrder.table);
+            if (!Number.isInteger(tableId) || tableId < 1 || tableId > 40 || !Array.isArray(claimedOrder.items) || !claimedOrder.items.length) {
+                throw new Error("Thông tin bàn hoặc món trong đơn không hợp lệ.");
+            }
+
+            const approvedItems = claimedOrder.items.map(item => ({
+                ...item,
+                done: false,
+                sent: true,
+                orderStaff: 'Khách QR'
+            }));
+            const activityKey = db.ref(`tables/${tableId}/activityLog`).push().key;
+            const tableResult = await db.ref('tables/' + tableId).transaction(table => {
+                const current = table || {};
+                const existingItems = Array.isArray(current.items) ? current.items : [];
+                return {
+                    ...current,
+                    items: existingItems.concat(approvedItems),
+                    startTime: current.startTime || new Date().toLocaleTimeString('vi-VN'),
+                    startTimestamp: getTableStartTimestamp(current) || Date.now(),
+                    status: 'red',
+                    activityLog: {
+                        ...(current.activityLog || {}),
+                        [activityKey]: createTableActivity('Duyệt đơn QR', `Nhận đơn khách QR vào bàn ${tableId}`, tableId, '')
+                    }
+                };
+            }, undefined, false);
+            if (!tableResult.committed) throw new Error("Không thể cập nhật bàn.");
+            tableUpdated = true;
+
+            if (shouldPrint) {
+                await db.ref('orders').push(createKitchenOrderPayload(tableId, approvedItems, actor));
+                kitchenOrderSent = true;
+            }
+            await queueRef.remove();
+            alert(shouldPrint
+                ? `Đã duyệt và gửi in đơn vào bàn ${tableId}.`
+                : `Đã duyệt đơn vào bàn ${tableId}, nhưng cài đặt in bếp đang tắt.`);
+        } catch (error) {
+            if (claimedOrder && !tableUpdated) {
+                try {
+                    await queueRef.transaction(order => {
+                        if (!order || order.status !== 'approving' || order.approvedBy !== actor) return;
+                        const restored = { ...order, status: 'pending' };
+                        delete restored.approvedBy;
+                        delete restored.approvedAt;
+                        return restored;
+                    });
+                } catch (restoreError) {
+                    console.error('Không thể trả đơn khách về hàng đợi:', restoreError);
+                }
+            } else if (tableUpdated) {
+                queueRef.update({ status: 'approved' }).catch(updateError => console.error('Không thể cập nhật trạng thái đơn đã duyệt:', updateError));
+            }
+            const failureMessage = !tableUpdated
+                ? "Không thể duyệt đơn khách: " + error.message
+                : shouldPrint && !kitchenOrderSent
+                    ? "Đơn đã được thêm vào bàn nhưng chưa gửi được lệnh in: " + error.message
+                    : "Đơn đã được thêm vào bàn" + (kitchenOrderSent ? " và gửi in" : "") + ", nhưng không thể hoàn tất dọn hàng đợi: " + error.message;
+            alert(failureMessage);
+            console.error('Không thể duyệt đơn khách QR:', error);
+        }
+    }
+
+    function rejectCustomerOrder(key) {
+        if (getUserRole() === 'Phục vụ') return alert("Bạn không có quyền xử lý đơn khách.");
+        if (!confirm("Từ chối và xóa đơn khách này khỏi hàng đợi?")) return;
+        db.ref('customer_order_queue/' + key).remove().catch(error => {
+            alert("Không thể từ chối đơn khách: " + error.message);
+            console.error('Không thể từ chối đơn khách QR:', error);
+        });
     }
 
     function getTableStartTimestamp(table) {
@@ -1999,6 +2499,317 @@
         }
     }
 
+    function getCustomerMenuItemName(item) {
+        return String(item && (item.name || item.fName || item.productName || item.title) || '').trim();
+    }
+
+    function getCustomerMenuItemPrice(item) {
+        const price = Number(item && (item.price !== undefined ? item.price : item.unitPrice));
+        return Number.isFinite(price) && price > 0 ? price : 0;
+    }
+
+    function getCustomerMenuCategory(item) {
+        return String(item && (item.category || item.categoryName || item.group) || 'Khác').trim() || 'Khác';
+    }
+
+    function isCustomerMenuItemSoldOut(item) {
+        const value = item && item.soldOut;
+        return value === true || value === 1 || (typeof value === 'string' && ['true', '1', 'yes', 'hết món', 'sold out'].includes(value.trim().toLowerCase()));
+    }
+
+    function getCustomerMenuImage(item) {
+        const image = item && (item.customerImageUrl || item.imageUrl || item.image || item.photoUrl);
+        const url = image && typeof image === 'object' ? (image.url || image.src) : image;
+        return normalizeCustomerImageUrl(url);
+    }
+
+    function renderCustomerMenu() {
+        const categoryList = document.getElementById('customerCategoryList');
+        const menuGrid = document.getElementById('customerMenuGrid');
+        if (!categoryList || !menuGrid) return;
+
+        const entries = Object.entries(menuData || {}).filter(([, item]) => item && typeof item === 'object' && !Array.isArray(item));
+        const categories = [...new Set(entries.map(([, item]) => getCustomerMenuCategory(item)))];
+        if (!categories.includes(customerSelectedCategory)) customerSelectedCategory = categories[0] || null;
+
+        categoryList.innerHTML = categories.map((category, index) =>
+            `<button class="customer-category-btn ${customerSelectedCategory === category ? 'active' : ''}" onclick="setCustomerCategoryByIndex(${index})">${escapeTableActivity(category)}</button>`
+        ).join('');
+
+        if (entries.length === 0) {
+            menuGrid.innerHTML = '<div style="grid-column:1/-1; padding:40px 12px; text-align:center; color:#718096;">Menu hiện chưa có món.</div>';
+            renderCustomerCart();
+            return;
+        }
+
+        menuGrid.innerHTML = categories.map((category, categoryIndex) => {
+            const categoryItems = entries.filter(([, item]) => getCustomerMenuCategory(item) === category);
+            const cards = categoryItems.map(([key, item]) => {
+                const imageUrl = getCustomerMenuImage(item);
+                const name = getCustomerMenuItemName(item);
+                const price = getCustomerMenuItemPrice(item);
+                const soldOut = isCustomerMenuItemSoldOut(item);
+                const canOrder = Boolean(name && price > 0 && !soldOut);
+                const image = imageUrl
+                    ? `<img class="customer-menu-image" src="${escapeTableActivity(imageUrl)}" alt="${escapeTableActivity(name || 'Món')}" loading="lazy" onerror="this.outerHTML='<div class=&quot;customer-menu-image-placeholder&quot;>☕</div>'">`
+                    : '<div class="customer-menu-image-placeholder">☕</div>';
+                return `<article class="customer-menu-card">
+                    ${image}
+                    <div class="customer-menu-info">
+                        <h3>${escapeTableActivity(name || 'Chưa có tên món')}</h3>
+                        <small>${escapeTableActivity(getCustomerMenuCategory(item))}</small>
+                        <div class="customer-menu-price">${price.toLocaleString()}đ</div>
+                        <button class="customer-menu-add" ${canOrder ? '' : 'disabled'} onclick="selectCustomerMenuItem('${escapeTableActivity(key)}')">${soldOut ? 'HẾT MÓN' : canOrder ? 'CHỌN MÓN' : 'THIẾU TÊN/GIÁ'}</button>
+                    </div>
+                </article>`;
+            }).join('');
+            return `<h2 id="customer-menu-category-${categoryIndex}" class="customer-menu-category-heading" data-category-index="${categoryIndex}">${escapeTableActivity(category)}</h2>${cards}`;
+        }).join('');
+        renderCustomerCart();
+    }
+
+    function setCustomerCategory(category) {
+        customerSelectedCategory = category;
+        const categoryIndex = [...new Set(Object.values(menuData || {}).filter(item => item && typeof item === 'object' && !Array.isArray(item)).map(getCustomerMenuCategory))].indexOf(category);
+        const menuGrid = document.getElementById('customerMenuGrid');
+        const heading = document.getElementById(`customer-menu-category-${categoryIndex}`);
+        if (!menuGrid || !heading) return;
+        const targetTop = heading.getBoundingClientRect().top - menuGrid.getBoundingClientRect().top + menuGrid.scrollTop;
+        menuGrid.scrollTo({ top: targetTop, behavior: 'smooth' });
+        updateCustomerCategoryButtons();
+    }
+
+    function setCustomerCategoryByIndex(index) {
+        const categories = [...new Set(Object.values(menuData || {}).filter(item => item && typeof item === 'object' && !Array.isArray(item)).map(getCustomerMenuCategory))];
+        if (categories[index] !== undefined) setCustomerCategory(categories[index]);
+    }
+
+    function updateCustomerCategoryFromScroll() {
+        const menuGrid = document.getElementById('customerMenuGrid');
+        if (!menuGrid) return;
+        const headings = menuGrid.querySelectorAll('.customer-menu-category-heading');
+        if (!headings.length) return;
+        const marker = menuGrid.getBoundingClientRect().top + 20;
+        let activeHeading = headings[0];
+        headings.forEach(heading => {
+            if (heading.getBoundingClientRect().top <= marker) activeHeading = heading;
+        });
+        const activeIndex = Number(activeHeading.dataset.categoryIndex);
+        const buttons = document.querySelectorAll('#customerCategoryList .customer-category-btn');
+        buttons.forEach((button, index) => button.classList.toggle('active', index === activeIndex));
+        customerSelectedCategory = [...new Set(Object.values(menuData || {}).filter(item => item && typeof item === 'object' && !Array.isArray(item)).map(getCustomerMenuCategory))][activeIndex] || null;
+    }
+
+    function updateCustomerCategoryButtons() {
+        const buttons = document.querySelectorAll('#customerCategoryList .customer-category-btn');
+        const categories = [...new Set(Object.values(menuData || {}).filter(item => item && typeof item === 'object' && !Array.isArray(item)).map(getCustomerMenuCategory))];
+        buttons.forEach((button, index) => button.classList.toggle('active', categories[index] === customerSelectedCategory));
+    }
+
+    function selectCustomerMenuItem(key) {
+        const item = menuData[key];
+        if (!item || isCustomerMenuItemSoldOut(item)) return;
+        if (!getCustomerMenuItemName(item) || !getCustomerMenuItemPrice(item)) {
+            return alert("Món này thiếu tên hoặc giá trong menu chính nên chưa thể đặt.");
+        }
+        customerPendingMenuKey = key;
+        customerPendingType = item.hasHotCold === false ? 'Không áp dụng' : 'Đá';
+        document.getElementById('customerOptionTitle').innerText = item.name || 'Chọn món';
+        document.getElementById('customerHotColdOptions').style.display = item.hasHotCold === false ? 'none' : 'grid';
+        document.getElementById('customerItemNote').value = '';
+        updateCustomerItemTypeUI();
+        document.getElementById('customerOptionsModal').style.display = 'flex';
+    }
+
+    function setCustomerItemType(type) {
+        customerPendingType = type;
+        updateCustomerItemTypeUI();
+    }
+
+    function updateCustomerItemTypeUI() {
+        document.getElementById('customerHotButton').className = customerPendingType === 'Nóng' ? 'opt-btn active' : 'opt-btn';
+        document.getElementById('customerColdButton').className = customerPendingType === 'Đá' ? 'opt-btn active' : 'opt-btn';
+    }
+
+    function addCustomerItemToCart() {
+        const item = menuData[customerPendingMenuKey];
+        if (!item || isCustomerMenuItemSoldOut(item)) {
+            closeModal('customerOptionsModal');
+            alert("Món đã hết hoặc không còn trong menu.");
+            return;
+        }
+        const name = getCustomerMenuItemName(item);
+        const price = getCustomerMenuItemPrice(item);
+        if (!name || !price) {
+            closeModal('customerOptionsModal');
+            alert("Món này thiếu tên hoặc giá trong menu chính nên chưa thể đặt.");
+            return;
+        }
+        customerCart.push({
+            menuKey: customerPendingMenuKey,
+            name: name,
+            price: price,
+            type: item.hasHotCold === false ? 'Không áp dụng' : customerPendingType,
+            note: document.getElementById('customerItemNote').value.trim(),
+            qty: 1
+        });
+        closeModal('customerOptionsModal');
+        renderCustomerCart();
+    }
+
+    function changeCustomerCartItem(index, change) {
+        const item = customerCart[index];
+        if (!item) return;
+        item.qty += change;
+        if (item.qty <= 0) customerCart.splice(index, 1);
+        renderCustomerCart();
+    }
+
+    function renderCustomerCart() {
+        const cartBar = document.getElementById('customerCartBar');
+        const countLabel = document.getElementById('customerCartCount');
+        const totalLabel = document.getElementById('customerCartTotal');
+        const checkoutItems = document.getElementById('customerCheckoutItems');
+        const checkoutTotal = document.getElementById('customerCheckoutTotal');
+        if (!cartBar || !countLabel || !totalLabel) return;
+
+        customerCart.forEach(entry => {
+            const latestItem = menuData[entry.menuKey];
+            if (latestItem) {
+                entry.name = getCustomerMenuItemName(latestItem) || entry.name;
+                entry.price = getCustomerMenuItemPrice(latestItem);
+            }
+        });
+        const count = customerCart.reduce((sum, item) => sum + item.qty, 0);
+        const total = customerCart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        cartBar.classList.toggle('has-items', count > 0);
+        countLabel.innerText = `${count} món`;
+        totalLabel.innerText = `${total.toLocaleString()}đ`;
+        if (checkoutTotal) checkoutTotal.innerText = `${total.toLocaleString()}đ`;
+        if (checkoutItems) {
+            checkoutItems.innerHTML = customerCart.length ? customerCart.map((item, index) => `
+                <div class="customer-cart-row">
+                    <div style="min-width:0;"><b>${escapeTableActivity(item.name)}</b><br><small>${escapeTableActivity(item.type)}${item.note ? ' · ' + escapeTableActivity(item.note) : ''}</small><br>${(item.price * item.qty).toLocaleString()}đ</div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                        <button onclick="changeCustomerCartItem(${index}, -1)" aria-label="Giảm số lượng">−</button>
+                        <b>${item.qty}</b>
+                        <button onclick="changeCustomerCartItem(${index}, 1)" aria-label="Tăng số lượng">+</button>
+                    </div>
+                </div>
+            `).join('') : '<p style="text-align:center; color:#718096;">Chưa chọn món.</p>';
+        }
+    }
+
+    function openCustomerCheckout() {
+        if (!customerCart.length) return alert("Vui lòng chọn ít nhất một món.");
+        renderCustomerCart();
+        document.getElementById('customerCheckoutModal').style.display = 'flex';
+    }
+
+    function submitCustomerOrder() {
+        const tableValue = document.getElementById('customerTableSelect').value;
+        const table = Number(tableValue);
+        if (!tableValue || !Number.isInteger(table) || table < 1 || table > 40) {
+            return alert("Vui lòng chọn số bàn để gửi đơn.");
+        }
+        if (!customerCart.length) return alert("Vui lòng chọn ít nhất một món.");
+
+        const items = [];
+        for (const entry of customerCart) {
+            const menuItem = menuData[entry.menuKey];
+            if (!menuItem || isCustomerMenuItemSoldOut(menuItem)) {
+                return alert(`Món "${entry.name}" hiện đã hết hoặc không còn trong menu. Vui lòng cập nhật đơn.`);
+            }
+            const name = getCustomerMenuItemName(menuItem);
+            const price = getCustomerMenuItemPrice(menuItem);
+            if (!name || !price) {
+                return alert(`Món "${entry.name}" thiếu tên hoặc giá trong menu chính.`);
+            }
+            const typeText = menuItem.hasHotCold === false ? '' : ` (${entry.type})`;
+            const fullName = `${name}${typeText}${entry.note ? ': ' + entry.note : ''}`;
+            items.push({
+                fName: fullName,
+                name: name,
+                price: price,
+                qty: entry.qty,
+                type: entry.type,
+                note: entry.note,
+                done: false,
+                sent: false,
+                orderStaff: 'Khách QR'
+            });
+        }
+
+        const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const button = document.getElementById('customerSubmitOrderButton');
+        button.disabled = true;
+        button.innerText = 'ĐANG GỬI...';
+        const queueRef = db.ref('customer_order_queue');
+        const fallbackKey = queueRef.push().key;
+        const submittedAt = Date.now();
+        const submittedOrder = {
+            source: 'qr',
+            status: 'pending',
+            table: table,
+            items: items,
+            total: total,
+            timestamp: submittedAt
+        };
+        queueRef.transaction(queue => {
+            if (queue !== null && (typeof queue !== 'object' || Array.isArray(queue))) {
+                throw new Error("Dữ liệu hàng đợi đơn khách không hợp lệ.");
+            }
+            const current = { ...(queue || {}) };
+            const pendingForTable = Object.entries(current)
+                .filter(([, order]) => order && order.status === 'pending' && Number(order.table) === table)
+                .sort((a, b) => (Number(a[1].timestamp) || submittedAt) - (Number(b[1].timestamp) || submittedAt));
+
+            if (pendingForTable.length) {
+                const [targetKey, firstOrder] = pendingForTable[0];
+                const mergedItems = [];
+                let firstTimestamp = submittedAt;
+                pendingForTable.forEach(([orderKey, order]) => {
+                    if (Array.isArray(order.items)) mergedItems.push(...order.items);
+                    const orderTimestamp = Number(order.timestamp);
+                    if (Number.isFinite(orderTimestamp) && orderTimestamp > 0) firstTimestamp = Math.min(firstTimestamp, orderTimestamp);
+                    if (orderKey !== targetKey) delete current[orderKey];
+                });
+                mergedItems.push(...items);
+                current[targetKey] = {
+                    ...firstOrder,
+                    source: 'qr',
+                    status: 'pending',
+                    table,
+                    items: mergedItems,
+                    total: calculateCustomerOrderTotal(mergedItems),
+                    timestamp: firstTimestamp,
+                    updatedAt: submittedAt
+                };
+            } else {
+                const stableKey = `table_${table}`;
+                const orderKey = Object.prototype.hasOwnProperty.call(current, stableKey) ? fallbackKey : stableKey;
+                current[orderKey] = { ...submittedOrder, updatedAt: submittedAt };
+            }
+            return current;
+        }, undefined, false).then(result => {
+            if (!result.committed) throw new Error("Không thể đưa đơn vào hàng chờ.");
+            customerCart = [];
+            renderCustomerCart();
+            closeModal('customerCheckoutModal');
+            document.getElementById('customerTableSelect').value = '';
+            alert(`Đã gửi đơn bàn ${table}. Nếu bàn đã có đơn chờ duyệt, món mới đã được gộp chung.`);
+        }).catch(error => {
+            const permissionDenied = error.code === 'PERMISSION_DENIED' || /PERMISSION_DENIED|permission denied/i.test(error.message || '');
+            alert(permissionDenied
+                ? "Firebase Rules đang từ chối quyền tạo đơn tại customer_order_queue. Cần cấp quyền phù hợp trong Realtime Database Rules."
+                : "Không thể gửi đơn: " + error.message);
+            console.error('Không thể gửi đơn khách QR:', error);
+        }).finally(() => {
+            button.disabled = false;
+            button.innerText = 'GỬI ĐƠN CHỜ DUYỆT';
+        });
+    }
+
     function scrollToCat(catId, btn) {
         document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
@@ -2099,6 +2910,18 @@
         if (lblTotalSum) lblTotalSum.innerText = totalFormatted;
     }
 
+    function createKitchenOrderPayload(table, items, staffName) {
+        return {
+            type: 'kitchen',
+            table,
+            items: items.map(item => ({ ...item, sent: false, printedItem: false })),
+            timestamp: Date.now(),
+            printed: false,
+            staffName,
+            staff: staffName
+        };
+    }
+
     function handleConfirm() {
         if(!curTable) return;
 
@@ -2124,22 +2947,8 @@
             staffName = allDevicesData[myDevId].name;
         }
 
-        let preparedItems = newItems.map(it => ({
-            ...it,
-            printedItem: false
-        }));
-
         if (isKitchenPrintEnabled) {
-            let orderPayload = {
-                type: 'kitchen',
-                table: curTable,
-                items: preparedItems,
-                timestamp: Date.now(),
-                printed: false,
-                staffName: staffName,
-                staff: staffName
-            };
-            db.ref('orders').push(orderPayload);
+            db.ref('orders').push(createKitchenOrderPayload(curTable, newItems, staffName));
         }
 
         items.forEach(it => {
@@ -2668,14 +3477,74 @@
         const n = document.getElementById('inName').value;
         const p = parseInt(document.getElementById('inPrice').value);
         const c = document.getElementById('inCategory').value || 'Khác';
+        const imageUrl = normalizeCustomerImageUrl(document.getElementById('inCustomerImageUrl').value);
         const hc = document.getElementById('inHasHotCold').checked;
+        if (document.getElementById('inCustomerImageUrl').value.trim() && !imageUrl) {
+            return alert("Link ảnh phải là địa chỉ http hoặc https hợp lệ!");
+        }
         if(n && p) {
-            db.ref('menu').push({name:n, price:p, category: c, hasHotCold: hc, soldOut: false});
+            db.ref('menu').push({name:n, price:p, category: c, hasHotCold: hc, soldOut: false, customerImageUrl: imageUrl});
             document.getElementById('inName').value='';
             document.getElementById('inPrice').value='';
             document.getElementById('inCategory').value='';
+            document.getElementById('inCustomerImageUrl').value='';
             document.getElementById('inHasHotCold').checked = true;
         }
+    }
+
+    function normalizeCustomerImageUrl(value) {
+        const url = String(value || '').trim();
+        if (!url) return '';
+        try {
+            const parsed = new URL(url);
+            if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+            if (parsed.hostname.toLowerCase() === 'drive.google.com') {
+                const pathMatch = parsed.pathname.match(/\/(?:file\/)?d\/([^/]+)/);
+                const fileId = parsed.searchParams.get('id') || (pathMatch && pathMatch[1]);
+                if (fileId) return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1000`;
+            }
+            return parsed.href;
+        } catch (error) {
+            return '';
+        }
+    }
+
+    function renderCustomerMenuSettings() {
+        const list = document.getElementById('customerMenuSettingsList');
+        if (!list) return;
+        const entries = Object.entries(menuData || {});
+        if (!entries.length) {
+            list.innerHTML = '<p style="text-align:center; color:#718096;">Menu chưa có món.</p>';
+            return;
+        }
+
+        list.innerHTML = '<h3 style="margin-top:0;">🖼️ Ảnh món trong menu QR</h3>' + entries.map(([key, item]) => {
+            const imageUrl = normalizeCustomerImageUrl(item.customerImageUrl);
+            return `<div style="display:grid; grid-template-columns:64px minmax(0,1fr); gap:10px; align-items:center; padding:12px 0; border-top:1px solid #eee;">
+                ${imageUrl ? `<img src="${escapeTableActivity(imageUrl)}" alt="" style="width:64px; height:64px; object-fit:cover; border-radius:9px;" onerror="this.style.display='none'">` : '<div style="display:grid; width:64px; height:64px; place-items:center; border-radius:9px; background:#f1f3f5;">☕</div>'}
+                <div style="min-width:0;">
+                    <b>${escapeTableActivity(item.name || '')}</b>
+                    <small style="display:block; color:#718096; margin:3px 0 7px;">${(Number(item.price) || 0).toLocaleString()}đ${item.soldOut ? ' · Đã báo hết' : ''}</small>
+                    <input id="customerImageUrl-${escapeTableActivity(key)}" type="url" value="${escapeTableActivity(item.customerImageUrl || '')}" placeholder="Link ảnh https://..." style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; background:white;">
+                    <small style="display:block; margin-top:5px; color:#718096;">Ảnh Google Drive cần bật chia sẻ “Bất kỳ ai có liên kết” ở chế độ Người xem.</small>
+                    <button onclick="saveCustomerMenuImage('${escapeTableActivity(key)}')" style="margin-top:7px; padding:8px 12px; border:0; border-radius:7px; background:var(--primary); color:white; font-weight:bold;">LƯU ẢNH</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function saveCustomerMenuImage(key) {
+        const item = menuData[key];
+        const input = document.getElementById('customerImageUrl-' + key);
+        if (!item || !input) return;
+        const imageUrl = normalizeCustomerImageUrl(input.value);
+        if (input.value.trim() && !imageUrl) return alert("Link ảnh phải là địa chỉ http hoặc https hợp lệ!");
+        db.ref('menu/' + key).update({ customerImageUrl: imageUrl }).then(() => {
+            alert("Đã cập nhật ảnh menu khách.");
+        }).catch(error => {
+            alert("Không thể cập nhật ảnh: " + error.message);
+            console.error('Không thể cập nhật ảnh menu khách:', error);
+        });
     }
 
     function renderAdminMenu() {
@@ -2710,6 +3579,7 @@
         document.getElementById('editMenuName').value = item.name;
         document.getElementById('editMenuPrice').value = item.price;
         document.getElementById('editMenuCategory').value = item.category || 'Khác';
+        document.getElementById('editMenuImageUrl').value = item.customerImageUrl || '';
         document.getElementById('editMenuHasHotCold').checked = item.hasHotCold !== false;
         document.getElementById('editMenuModal').style.display = 'flex';
     }
@@ -2719,9 +3589,13 @@
         let n = document.getElementById('editMenuName').value;
         let p = parseInt(document.getElementById('editMenuPrice').value);
         let c = document.getElementById('editMenuCategory').value || 'Khác';
+        let imageUrl = normalizeCustomerImageUrl(document.getElementById('editMenuImageUrl').value);
         let hc = document.getElementById('editMenuHasHotCold').checked;
+        if (document.getElementById('editMenuImageUrl').value.trim() && !imageUrl) {
+            return alert("Link ảnh phải là địa chỉ http hoặc https hợp lệ!");
+        }
         if(n && p) {
-            db.ref('menu/' + key).update({name: n, price: p, category: c, hasHotCold: hc}).then(() => {
+            db.ref('menu/' + key).update({name: n, price: p, category: c, hasHotCold: hc, customerImageUrl: imageUrl}).then(() => {
                 closeModal('editMenuModal');
             });
         } else {
